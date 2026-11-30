@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,12 +31,19 @@ def clean_title(title: str) -> str:
     return cleaned[:60]
 
 
-def _session_expired(conversation: AiConversation) -> bool:
+def conversation_expires_at(conversation: AiConversation) -> datetime | None:
+    """Momento en que caduca la sesión, o ``None`` si no hay TTL/sesión."""
     ttl_hours = settings.ai_agent_session_ttl_hours
-    if ttl_hours <= 0:
-        return False
+    if ttl_hours <= 0 or not conversation.agent_session:
+        return None
     last_used = ensure_utc(conversation.last_used_at) or utcnow()
-    return (utcnow() - last_used) > timedelta(hours=ttl_hours)
+    return last_used + timedelta(hours=ttl_hours)
+
+
+def session_expired(conversation: AiConversation) -> bool:
+    """Indica si la sesión del agente ya superó su TTL (se rotará al usar)."""
+    expires_at = conversation_expires_at(conversation)
+    return bool(expires_at and utcnow() > expires_at)
 
 
 def _rotate_session(
@@ -134,7 +141,7 @@ def get_or_create(
         and boot_id
         and conversation.agent_boot_id != boot_id
     )
-    if conversation.agent_session and (boot_changed or _session_expired(conversation)):
+    if conversation.agent_session and (boot_changed or session_expired(conversation)):
         _rotate_session(conversation, client, boot_id=boot_id)
     elif not conversation.agent_session:
         conversation.agent_session = client.create_session()

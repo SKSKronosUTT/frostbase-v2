@@ -26,6 +26,9 @@ class AiStatusOut(BaseModel):
     wifi_connected: bool | None = None
     last_ok_at: datetime | None = None
     last_agent_read_at: datetime | None = None
+    # Límites visibles para que la UI explique la retención del historial.
+    max_conversations: int = 0
+    session_ttl_hours: int = 0
 
 
 class AiUsageOut(BaseModel):
@@ -49,6 +52,11 @@ class AiConversationOut(BaseModel):
     created_at: datetime
     last_used_at: datetime
     last_seq: int
+    # La sesión caduca tras ``AI_AGENT_SESSION_TTL_HOURS`` sin uso. Al enviar
+    # un mensaje después de esa fecha el agente rota la sesión y se pierde el
+    # historial anterior; la UI lo advierte antes.
+    expires_at: datetime | None = None
+    expired: bool = False
 
 
 class AiConversationRenameIn(BaseModel):

@@ -98,6 +98,8 @@ Resultados:
 - [ ] Pregunta de alertas devuelve datos reales.
 - [ ] Respuesta rápida de flota responde sin cuota.
 - [ ] Historial: abrir, renombrar y eliminar.
+- [ ] «Nueva conversación» conserva la anterior en el historial.
+- [ ] Una sesión caducada muestra el aviso antes de enviar.
 - [ ] Cancelar durante una consulta muestra el aviso.
 - [ ] Reiniciar el ESP32 no rompe el chat.
 - [ ] `last_agent_read_at` se actualiza después de una consulta.

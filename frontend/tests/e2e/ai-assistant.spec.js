@@ -8,6 +8,8 @@ const STATUS_ONLINE = {
   wifi_connected: true,
   last_ok_at: "2026-11-23T08:00:00Z",
   last_agent_read_at: "2026-11-23T08:05:00Z",
+  max_conversations: 5,
+  session_ttl_hours: 12,
 };
 
 const USAGE_OK = {
@@ -36,6 +38,17 @@ const CONVERSATION_A = {
   created_at: "2026-11-24T16:00:00Z",
   last_used_at: "2026-11-24T16:10:00Z",
   last_seq: 2,
+  expires_at: "2099-01-01T00:00:00Z",
+  expired: false,
+};
+
+const CONVERSATION_EXPIRED = {
+  ...CONVERSATION_A,
+  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  title: "Conversación antigua",
+  last_used_at: "2026-11-23T16:10:00Z",
+  expires_at: "2026-11-24T04:10:00Z",
+  expired: true,
 };
 
 const CONVERSATION_MESSAGES = {
@@ -48,6 +61,10 @@ const CONVERSATION_MESSAGES = {
       truncated: false,
     },
   ],
+};
+
+const EXPIRED_MESSAGES = {
+  [CONVERSATION_EXPIRED.id]: CONVERSATION_MESSAGES[CONVERSATION_A.id],
 };
 
 async function mockAgent(
@@ -133,6 +150,7 @@ async function mockAgent(
     conversations: conversations.map((item) => ({ ...item })),
     messages,
   };
+  const deletedIds = [];
 
   await page.route(/\/api\/v1\/ai\/conversations(\?.*)?$/, (route) => {
     if (route.request().method() !== "GET") return route.fallback();
@@ -195,6 +213,7 @@ async function mockAgent(
     }
 
     if (method === "DELETE") {
+      deletedIds.push(id);
       if (index !== -1) historyState.conversations.splice(index, 1);
       return route.fulfill({
         status: 200,
@@ -234,6 +253,8 @@ async function mockAgent(
       return undefined;
     }
   });
+
+  return { deletedIds, historyState };
 }
 
 test("asistente: estado en línea y respuesta a una sugerencia", async ({ page }) => {
@@ -347,6 +368,57 @@ test("historial: elimina una conversación", async ({ page }) => {
   ).toHaveCount(0);
 });
 
+test("historial: nueva conversación conserva la anterior", async ({ page }) => {
+  const { deletedIds } = await mockAgent(page, {
+    conversations: [CONVERSATION_A],
+  });
+  await page.goto("/ai.html");
+
+  const openButton = page.getByRole("button", {
+    name: /Abrir Conversación del/,
+  });
+  await openButton.click();
+  await expect(page.getByText("¿Cuántas alertas hay?")).toBeVisible();
+
+  await page.getByRole("button", { name: "Nueva conversación" }).click();
+
+  await expect(page.locator("#aiEmpty")).toBeVisible();
+  await expect(openButton).toBeVisible();
+  expect(deletedIds).toEqual([]);
+
+  await page.reload();
+  await expect(page.locator("#aiEmpty")).toBeVisible();
+  await page.getByRole("button", { name: /Abrir Conversación del/ }).click();
+  await expect(page.getByText("¿Cuántas alertas hay?")).toBeVisible();
+});
+
+test("historial: avisa cuando la sesión expiró", async ({ page }) => {
+  await mockAgent(page, {
+    conversations: [CONVERSATION_EXPIRED],
+    messages: EXPIRED_MESSAGES,
+  });
+  await page.goto("/ai.html");
+
+  await page.getByRole("button", { name: "Abrir Conversación antigua" }).click();
+
+  await expect(page.locator("#aiHistoryAlert")).toContainText(
+    "La sesión del agente expiró"
+  );
+  await expect(page.getByText("sesión expirada")).toBeVisible();
+});
+
+test("historial: muestra el límite y la caducidad configurados", async ({ page }) => {
+  await mockAgent(page, {});
+  await page.goto("/ai.html");
+
+  await expect(page.locator("#aiHistoryNote")).toContainText(
+    "Se conservan las 5 conversaciones más recientes"
+  );
+  await expect(page.locator("#aiHistoryNote")).toContainText(
+    "las sesiones caducan tras 12 h sin uso"
+  );
+});
+
 test("respuestas rápidas: estado de camión usa el selector", async ({ page }) => {
   await mockAgent(page, {});
   await page.goto("/ai.html");
@@ -392,6 +464,7 @@ test("espera: muestra tiempo transcurrido sin streaming", async ({ page }) => {
   await page.locator("#aiSend").click();
 
   await expect(page.locator("#aiTyping")).toBeVisible();
+  await expect(page.locator("#newConversation")).toBeDisabled();
   await expect(page.locator("#aiTypingText")).toHaveText(/Enviando consulta… [1-9] s/, {
     timeout: 4000,
   });

@@ -37,7 +37,8 @@ versión posterior.
 | Cancelar no detiene el agente | La cuota ya se consumió y puede devolver 429 después | Aviso explícito y cuenta atrás |
 | Token en prompt en modo HTTP | El LLM remoto ve el token | Usar skill Lua (`--skill`) y rotar el token |
 | `cap_files` en el dispositivo | El LLM podría intentar leer la config privada de la skill | Deshabilitar herramientas de archivos para usuarios no confiables |
-| Historial leído del agente | Si la sesión se perdió, no hay historial antiguo | Se avisa y se limpia el estado local |
+| Historial leído del agente | Si la sesión se perdió o caducó, no hay historial antiguo | Se avisa, se marca la caducidad y se retira la fila muerta; «Nueva conversación» ya no borra la anterior |
+| Límite de conversaciones | Se conservan 5 activas; al crear otra se cierra la más antigua | El panel muestra el límite y la retención; solo la papelera elimina |
 | AP del ESP32 sin auth | Cualquiera en la red puede acceder a la consola | Mantenerlo en LAN/VLAN y sin exposición a Internet |
 
 ## 4. Arquitectura en una línea
