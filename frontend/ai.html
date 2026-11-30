@@ -23,7 +23,12 @@
               <span class="ai-status__dot"></span>
               <span id="aiStatusText">Comprobando agente…</span>
             </span>
-            <button class="btn btn--ghost btn--sm" id="newConversation" type="button">
+            <button
+              class="btn btn--ghost btn--sm"
+              id="newConversation"
+              type="button"
+              title="Empieza una conversación nueva; la actual queda en el historial"
+            >
               <i class="fa-solid fa-plus"></i> Nueva conversación
             </button>
           </div>
@@ -159,6 +164,12 @@
               </div>
             </div>
 
+            <p
+              class="ai-notice ai-notice--history"
+              id="aiHistoryAlert"
+              role="status"
+              hidden
+            ></p>
             <p class="ai-notice" id="aiNotice" role="status" hidden></p>
 
             <form class="ai-composer" id="aiForm" novalidate>
@@ -206,8 +217,9 @@
             <p class="ai-history__empty" id="aiConversationEmpty">
               Sin conversaciones activas.
             </p>
-            <p class="ai-history__note">
-              El historial se lee del agente; se elimina al borrar la conversación.
+            <p class="ai-history__note" id="aiHistoryNote">
+              «Nueva conversación» conserva las anteriores; solo la papelera
+              elimina. El historial se lee del agente.
             </p>
           </aside>
         </div>

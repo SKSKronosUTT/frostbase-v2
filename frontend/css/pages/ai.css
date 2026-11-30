@@ -99,6 +99,11 @@
   color: var(--text-soft);
 }
 
+.ai-history__meta--expired {
+  color: var(--warning);
+  font-weight: 700;
+}
+
 .ai-history__actions {
   display: flex;
   border-left: 2px solid var(--border);
@@ -519,6 +524,11 @@
 
 .ai-notice[hidden] {
   display: none;
+}
+
+.ai-notice--history {
+  border-top-color: var(--accent-mid);
+  background: var(--electric-soft);
 }
 
 .ai-privacy {

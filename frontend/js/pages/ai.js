@@ -21,6 +21,8 @@ const state = {
   quota: null,
   retryUntil: 0,
   retryTimer: null,
+  maxConversations: null,
+  sessionTtlHours: null,
 };
 
 const chat = qs("#aiChat");
@@ -36,6 +38,8 @@ const statusChip = qs("#aiStatus");
 const statusText = qs("#aiStatusText");
 const newConversation = qs("#newConversation");
 const notice = qs("#aiNotice");
+const historyNote = qs("#aiHistoryNote");
+const historyAlert = qs("#aiHistoryAlert");
 const usageCount = qs("#aiUsageCount");
 const usageHint = qs("#aiUsageHint");
 const usageBar = qs("#aiUsageBar");
@@ -130,6 +134,49 @@ function conversationLabel(conversation) {
   })}`;
 }
 
+function conversationExpired(conversation) {
+  if (!conversation) return false;
+  if (conversation.expired) return true;
+  if (!conversation.expires_at) return false;
+  const at = new Date(conversation.expires_at);
+  return !Number.isNaN(at.getTime()) && at.getTime() <= Date.now();
+}
+
+function conversationMeta(conversation) {
+  const count = conversation.last_seq || 0;
+  const parts = [
+    formatRelative(conversation.last_used_at),
+    `${count} ${count === 1 ? "mensaje" : "mensajes"}`,
+  ];
+  if (conversationExpired(conversation)) parts.push("sesión expirada");
+  return parts.join(" · ");
+}
+
+function renderHistoryNote() {
+  if (!historyNote) return;
+  const max = state.maxConversations;
+  const ttl = state.sessionTtlHours;
+  const parts = [];
+  if (Number.isFinite(max) && max > 0) {
+    parts.push(`Se conservan las ${max} conversaciones más recientes`);
+  } else if (Number.isFinite(max)) {
+    parts.push("Sin límite de conversaciones activas");
+  } else {
+    parts.push("El historial se lee del agente");
+  }
+  if (Number.isFinite(ttl) && ttl > 0) {
+    parts.push(`las sesiones caducan tras ${ttl} h sin uso`);
+  }
+  parts.push("solo la papelera elimina una conversación");
+  historyNote.textContent = `${parts.join("; ")}.`;
+}
+
+function showHistoryAlert(text) {
+  if (!historyAlert) return;
+  historyAlert.textContent = text || "";
+  historyAlert.hidden = !text;
+}
+
 function iconButton(iconClass, label, extraClass = "") {
   const button = document.createElement("button");
   button.type = "button";
@@ -204,12 +251,12 @@ function renderConversations() {
       const title = document.createElement("span");
       title.className = "ai-history__title";
       title.textContent = label;
-      const count = conversation.last_seq || 0;
       const meta = document.createElement("span");
       meta.className = "ai-history__meta";
-      meta.textContent = `${formatRelative(conversation.last_used_at)} · ${count} ${
-        count === 1 ? "mensaje" : "mensajes"
-      }`;
+      if (conversationExpired(conversation)) {
+        meta.classList.add("ai-history__meta--expired");
+      }
+      meta.textContent = conversationMeta(conversation);
       open.append(title, meta);
       open.addEventListener("click", () => loadConversation(conversation.id));
 
@@ -282,12 +329,28 @@ function clearChatView() {
   chat.querySelectorAll(".ai-message").forEach((node) => node.remove());
   empty.hidden = false;
   input.value = "";
+  showHistoryAlert("");
   updateCounter();
   renderConversations();
 }
 
+async function discardUnavailableConversation(id) {
+  state.conversations = state.conversations.filter((item) => item.id !== id);
+  renderConversations();
+  try {
+    // Cierra la fila muerta; el cierre en el agente es best-effort.
+    await api.delete(`/ai/conversations/${id}`);
+  } catch {
+    // La conversación ya no existe: la fila local se retira igualmente.
+  }
+}
+
 async function loadConversation(id) {
-  if (!id || state.busy) return;
+  if (!id) return;
+  if (state.busy) {
+    showNotice("Espera a que termine la consulta para abrir otra conversación.");
+    return;
+  }
   setBusy(true, { label: "Cargando conversación…" });
   try {
     const history = await api.get(`/ai/conversations/${id}/messages?limit=50`);
@@ -302,14 +365,33 @@ async function loadConversation(id) {
       });
     }
     empty.hidden = messages.length > 0;
+    const conversation = state.conversations.find((item) => item.id === id);
+    if (conversationExpired(conversation)) {
+      showHistoryAlert(
+        "La sesión del agente expiró. Al enviar un mensaje se iniciará una nueva y el historial anterior dejará de estar disponible."
+      );
+    } else {
+      showHistoryAlert("");
+    }
     renderConversations();
     chat.scrollTop = chat.scrollHeight;
   } catch (error) {
     if (error?.status === 404 || error?.status === 422) {
+      const sessionGone =
+        error?.status === 404 && /sesi[oó]n/i.test(error?.message || "");
       clearChatView();
-      appendMessage("system", "La conversación ya no está disponible en el agente.", {
-        error: true,
-      });
+      if (sessionGone) {
+        appendMessage(
+          "system",
+          "La sesión del agente ya no está disponible; la conversación se retiró del historial.",
+          { error: true }
+        );
+        await discardUnavailableConversation(id);
+      } else {
+        appendMessage("system", "La conversación ya no está disponible en el agente.", {
+          error: true,
+        });
+      }
       refreshConversations();
     } else {
       appendMessage("system", errorMessage(error), { error: true });
@@ -337,6 +419,10 @@ async function renameConversation(conversation, value) {
 }
 
 async function deleteConversation(conversation) {
+  if (state.busy) {
+    showNotice("Espera a que termine la consulta para eliminar una conversación.");
+    return;
+  }
   const label = conversationLabel(conversation);
   if (!window.confirm(`¿Eliminar «${label}» y su historial?`)) return;
   try {
@@ -379,6 +465,7 @@ function retryBlocked() {
 function updateSendState() {
   sendButton.disabled = state.busy || quotaExhausted() || retryBlocked();
   sendButton.classList.toggle("is-loading", state.busy);
+  newConversation.disabled = state.busy;
 }
 
 function typingPhase(seconds) {
@@ -444,9 +531,21 @@ function updateCounter() {
   counter.textContent = `${input.value.length}/${MAX_CHARS}`;
 }
 
-function setStatus({ enabled, online }) {
+function setStatus({
+  enabled,
+  online,
+  max_conversations: maxConversations,
+  session_ttl_hours: ttlHours,
+}) {
   state.enabled = enabled;
   state.online = online;
+  if (Number.isFinite(maxConversations)) {
+    state.maxConversations = maxConversations;
+  }
+  if (Number.isFinite(ttlHours)) {
+    state.sessionTtlHours = ttlHours;
+  }
+  renderHistoryNote();
   statusChip.classList.remove("ai-status--checking");
   if (!enabled) {
     statusChip.classList.add("ai-status--offline");
@@ -613,6 +712,7 @@ async function sendMessage(text) {
     if (state.chatCancelled) return;
     rememberConversation(response.conversation_id);
     appendMessage("assistant", response.reply || "(sin contenido)");
+    showHistoryAlert("");
     refreshUsage();
     refreshConversations();
   } catch (error) {
@@ -674,18 +774,16 @@ async function refreshUsage() {
   }
 }
 
-async function resetConversation() {
-  const previous = state.conversationId;
-  clearChatView();
-  if (previous) {
-    try {
-      await api.delete(`/ai/conversations/${previous}`);
-      state.conversations = state.conversations.filter((item) => item.id !== previous);
-    } catch {
-      // El cierre es best-effort: la conversación local ya se reinició.
-    }
-    renderConversations();
+function startNewConversation() {
+  if (state.busy) {
+    showNotice("Espera a que termine la consulta para iniciar otra conversación.");
+    return;
   }
+  // Solo se desacopla la vista: la conversación anterior permanece en el
+  // historial hasta que el administrador use el botón de eliminar.
+  state.renamingId = null;
+  clearChatView();
+  refreshConversations();
   input.focus();
 }
 
@@ -737,7 +835,7 @@ truckQuickButtons.forEach((button) => {
   });
 });
 
-newConversation.addEventListener("click", resetConversation);
+newConversation.addEventListener("click", startNewConversation);
 refreshConversationsButton.addEventListener("click", refreshConversations);
 
 async function init() {
@@ -754,6 +852,12 @@ async function init() {
   setupPolling(() => {
     refreshStatus();
     refreshUsage();
+    // Mantiene fechas relativas y caducidad al día sin interrumpir un
+    // renombrado, una consulta activa ni la navegación por teclado.
+    const historyFocused = conversationList.contains(document.activeElement);
+    if (!state.renamingId && !state.busy && !historyFocused) {
+      refreshConversations();
+    }
   }, 30000);
 }
 
