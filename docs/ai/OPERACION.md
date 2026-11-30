@@ -89,11 +89,18 @@ docker compose exec -T app python -c "from app.core.database import SessionLocal
   agente responde `404` (sesión perdida), el backend crea otra y **reintenta
   una vez** (`detail=session_recovered` en la auditoría).
 - Máximo **5 conversaciones activas** por administrador
-  (`AI_AGENT_MAX_CONVERSATIONS`); al crear otra se cierra la más antigua.
-- «Nueva conversación» cierra la sesión de inmediato.
+  (`AI_AGENT_MAX_CONVERSATIONS`); al crear otra se cierra la más antigua. El
+  panel muestra el límite y la caducidad configurados.
+- «Nueva conversación» inicia una conversación nueva y **conserva la anterior**
+  en el historial. Solo el botón de eliminar cierra la sesión y la retira.
 - El panel muestra las conversaciones activas y permite abrirlas, renombrarlas
   y eliminarlas. El historial se lee del agente (no de FrostBase) y la
   conversación activa se restaura al recargar la página.
+- Si una conversación supera el TTL, se marca «sesión expirada» y se avisa
+  antes de enviar: el siguiente mensaje rota la sesión y pierde el historial
+  anterior del agente.
+- Si la sesión ya no existe en el ESP32, el panel retira la fila muerta y avisa
+  en lugar de dejarla fallando.
 - Renombrar actualiza el título en el agente y la etiqueta local
   `ai_conversations.title` (máx. 60 caracteres).
 - El backend **no guarda el texto** de los mensajes. Las conversaciones
@@ -157,7 +164,7 @@ El backend no necesita cambios: el contrato WebIM es independiente del modelo.
 | `401` en `agent-read` | Token distinto (rotado) | Actualizar el prompt del ESP32 |
 | `400` en `agent-read` | `ALLOWED_HOSTS` sin la IP del backend | Añadir la IP y recrear `app` |
 | `429` al chatear | Otra consulta en curso o cuota | Esperar 3 s / 24 h |
-| Respuestas con datos viejos | Memoria de sesión | «Nueva conversación» o esperar el TTL |
+| Respuestas con datos viejos | Memoria de sesión | «Nueva conversación» (la anterior se conserva) o esperar el TTL |
 | El agente no consulta la API | Prompt sin instrucciones o `cap_http_request` deshabilitada | Regenerar el prompt y habilitar la capacidad + allowlist |
 
 ## 11. Cambio de IP

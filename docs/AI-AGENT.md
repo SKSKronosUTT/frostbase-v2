@@ -387,7 +387,8 @@ Header obligatorio: Authorization: Bearer <AI_AGENT_READ_TOKEN>
   `python -m scripts.agent_prompt` (`.\tasks.ps1 ai-prompt`). Soporta
   `--no-token` para compartirlo sin secreto.
 - **Política de memoria**: la sesión del agente se rota automáticamente tras
-  `AI_AGENT_SESSION_TTL_HOURS` (12 h) sin uso; «Nueva conversación» la cierra.
+  `AI_AGENT_SESSION_TTL_HOURS` (12 h) sin uso; «Nueva conversación» inicia una
+  nueva sin cerrar la anterior. Solo el botón de eliminar cierra la sesión.
 - **Batería conversacional** (`scripts/ai_conversation_check.py`): contrasta las
   respuestas con `agent-read`; resultado en vivo **5/5 (100 %)** con preguntas de
   alertas, viajes, rutas, entregas pendientes y placas.
@@ -440,11 +441,18 @@ Header obligatorio: Authorization: Bearer <AI_AGENT_READ_TOKEN>
   usuario, sanea caracteres de control y recorta cada mensaje. No consume cuota.
 - `PATCH /ai/conversations/{id}` renombra en el agente (`PATCH
   /api/webim/sessions/{id}`) y guarda una etiqueta local (`ai_conversations.title`,
-  migración `0014`). `DELETE` sigue cerrando la conversación y su sesión.
+  migración `0014`). `DELETE` cierra la conversación y su sesión; es el único
+  borrado definitivo.
 - **UI**: panel de conversaciones recientes con abrir, renombrar en línea y
   eliminar; la conversación activa se guarda en `localStorage` y se restaura al
-  recargar leyendo el historial del agente. Si la sesión ya no existe, se avisa
-  y se limpia el estado local.
+  recargar leyendo el historial del agente. «Nueva conversación» solo
+  desacopla la vista y **conserva la anterior**; no llama a `DELETE`. Si la
+  sesión ya no existe, se avisa, se retira la fila muerta y se limpia el estado
+  local.
+- La lista incluye `expires_at` y `expired`, calculados con
+  `AI_AGENT_SESSION_TTL_HOURS`; la UI avisa antes de enviar un mensaje en una
+  sesión caducada. `/ai/status` publica `max_conversations` y
+  `session_ttl_hours` para explicar el límite y la retención.
 - **Auditoría**: acciones `messages` y `rename` (solo metadatos, sin contenido).
 
 **B4 · Más respuestas rápidas (2026-11-24)**

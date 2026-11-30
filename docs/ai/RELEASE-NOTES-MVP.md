@@ -20,6 +20,7 @@ la respuesta completa.
 - Contexto operativo y *pull* de datos con token de solo lectura.
 - 10 respuestas rápidas deterministas, sin LLM ni cuota.
 - Historial de conversaciones: abrir, renombrar, eliminar y restaurar.
+  «Nueva conversación» conserva las anteriores; solo la papelera las elimina.
 - Cuota diaria, rate limit, lock global y cortacircuito.
 - Recuperación automática tras reinicio del ESP32 o pérdida de sesión.
 - Espera con temporizador, fases y cancelación local.
@@ -45,8 +46,9 @@ la respuesta completa.
 - Cancelar no detiene el trabajo en el ESP32; la cuota ya se consumió.
 - Latencia típica de 4–12 s; el modelo externo puede tardar más.
 - MCP no está operativo en el `edge_agent` actual; se usa Lua.
-- El historial depende de la sesión del agente; si se pierde, no se recupera el
-  texto antiguo.
+- El historial depende de la sesión del agente; si se pierde o caduca (12 h sin
+  uso), no se recupera el texto antiguo. La UI lo advierte y conserva la
+  conversación en la lista hasta que se elimine o rote.
 - El AP del ESP32 no tiene autenticación; no exponerlo fuera de la LAN.
 
 ## Verificación de la entrega
