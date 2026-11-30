@@ -278,6 +278,8 @@ def test_status_is_cached(client, login, ai_settings, monkeypatch):
     assert first.status_code == 200
     assert first.json()["online"] is True
     assert first.json()["boot_id"] == "boot-1"
+    assert first.json()["max_conversations"] == 5
+    assert first.json()["session_ttl_hours"] == settings.ai_agent_session_ttl_hours
     assert agent.status_calls == 1
 
     second = client.get("/api/v1/ai/status")
@@ -780,6 +782,8 @@ def test_conversations_list_and_messages(
     assert items[0]["id"] == conversation_id
     assert items[0]["title"] is None
     assert items[0]["last_seq"] == 4
+    assert items[0]["expires_at"] is not None
+    assert items[0]["expired"] is False
     assert "agent_session" not in items[0]
 
     history = client.get(
@@ -802,6 +806,30 @@ def test_conversations_list_and_messages(
 
     with SessionLocal() as db:
         assert db.scalar(select(AiUsage)).count == 2
+
+
+def test_conversations_marks_expired_session(
+    client, login, csrf_headers, ai_settings, monkeypatch
+):
+    agent = FakeAgent()
+    install_agent(monkeypatch, agent.handler)
+    assert login().status_code == 200
+    created = client.post(
+        "/api/v1/ai/chat", json={"message": "Hola"}, headers=csrf_headers()
+    )
+    conversation_id = created.json()["conversation_id"]
+
+    with SessionLocal() as db:
+        conversation = db.get(AiConversation, uuid.UUID(conversation_id))
+        conversation.last_used_at = utcnow() - timedelta(hours=13)
+        db.add(conversation)
+        db.commit()
+
+    listed = client.get("/api/v1/ai/conversations")
+    assert listed.status_code == 200
+    item = listed.json()[0]
+    assert item["expired"] is True
+    assert item["expires_at"] is not None
 
 
 def test_conversation_history_is_sanitized_and_limited(
@@ -854,6 +882,8 @@ def test_rename_conversation(client, login, csrf_headers, ai_settings, monkeypat
     )
     assert renamed.status_code == 200
     assert renamed.json()["title"] == "Ruta norte"
+    assert renamed.json()["expires_at"] is not None
+    assert renamed.json()["expired"] is False
 
     with SessionLocal() as db:
         conversation = db.get(AiConversation, uuid.UUID(conversation_id))

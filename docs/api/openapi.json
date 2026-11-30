@@ -812,6 +812,23 @@
             "title": "Created At",
             "type": "string"
           },
+          "expired": {
+            "default": false,
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1038,9 +1055,19 @@
             ],
             "title": "Latency Ms"
           },
+          "max_conversations": {
+            "default": 0,
+            "title": "Max Conversations",
+            "type": "integer"
+          },
           "online": {
             "title": "Online",
             "type": "boolean"
+          },
+          "session_ttl_hours": {
+            "default": 0,
+            "title": "Session Ttl Hours",
+            "type": "integer"
           },
           "wifi_connected": {
             "anyOf": [

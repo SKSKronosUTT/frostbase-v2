@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from app.api.deps import CurrentAdmin, DbSession
 from app.core.config import settings
 from app.core.ratelimit import RateLimit
+from app.models.ai import AiConversation
 from app.schemas.ai import (
     AiChatIn,
     AiChatOut,
@@ -31,8 +32,10 @@ from app.services.ai_agent import audit, history, quota
 from app.services.ai_agent.conversations import (
     ConversationTitleError,
     close_conversation,
+    conversation_expires_at,
     list_recent,
     rename_conversation,
+    session_expired,
 )
 
 router = APIRouter(prefix="/ai", tags=["Asistente IA"])
@@ -42,6 +45,19 @@ _chat_limiter = RateLimit(
 )
 _quick_limiter = RateLimit("ai:quick", limit=30, window_seconds=60)
 _history_limiter = RateLimit("ai:history", limit=30, window_seconds=60)
+
+
+def _conversation_out(conversation: AiConversation) -> AiConversationOut:
+    """Serializa una conversación e incluye su caducidad calculada."""
+    return AiConversationOut(
+        id=conversation.id,
+        title=conversation.title,
+        created_at=conversation.created_at,
+        last_used_at=conversation.last_used_at,
+        last_seq=conversation.last_seq,
+        expires_at=conversation_expires_at(conversation),
+        expired=session_expired(conversation),
+    )
 
 
 def _audit(
@@ -154,6 +170,8 @@ def chat(
 def agent_status(_: CurrentAdmin, db: DbSession) -> AiStatusOut:
     payload = ai_agent.get_status()
     payload["last_agent_read_at"] = audit.last_read_at(db)
+    payload["max_conversations"] = settings.ai_agent_max_conversations
+    payload["session_ttl_hours"] = settings.ai_agent_session_ttl_hours
     return AiStatusOut(**payload)
 
 
@@ -228,7 +246,7 @@ def conversations(
 ) -> list[AiConversationOut]:
     """Conversaciones activas del administrador, de la más reciente a la antigua."""
     return [
-        AiConversationOut.model_validate(conversation)
+        _conversation_out(conversation)
         for conversation in list_recent(db, admin_id=admin.id, limit=limit)
     ]
 
@@ -346,7 +364,7 @@ def rename(
         conversation_id=conversation_id,
         detail="renamed",
     )
-    return AiConversationOut.model_validate(conversation)
+    return _conversation_out(conversation)
 
 
 @router.delete(
