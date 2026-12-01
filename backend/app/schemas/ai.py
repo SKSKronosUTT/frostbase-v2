@@ -12,7 +12,8 @@ class AiChatIn(BaseModel):
 
 
 class AiChatOut(BaseModel):
-    conversation_id: UUID
+    # Un rechazo de la guardia de alcance no crea ni modifica conversaciones.
+    conversation_id: UUID | None = None
     reply: str
     source: str = "agent"
     latency_ms: int
@@ -101,3 +102,4 @@ class AiMetricsOut(BaseModel):
     latency_avg_ms: float | None = None
     latency_p50_ms: int | None = None
     latency_p95_ms: int | None = None
+    scope_blocked: int = 0

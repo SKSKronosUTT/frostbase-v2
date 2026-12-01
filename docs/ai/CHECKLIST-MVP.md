@@ -22,6 +22,7 @@ el MVP con puntos críticos abiertos.
 - [ ] Accesibilidad: `ai.html` claro/oscuro sin violaciones graves.
 - [ ] Prueba XSS de respuesta HTML → el texto no se ejecuta.
 - [ ] Carga: `.\tasks.ps1 ai-loadtest -Concurrency 3` → 1×200 y 2×429.
+- [ ] Alcance: pruebas unitarias, integración y E2E de rechazo de temas generales.
 
 Resultados:
 
@@ -100,6 +101,8 @@ Resultados:
 - [ ] Historial: abrir, renombrar y eliminar.
 - [ ] «Nueva conversación» conserva la anterior en el historial.
 - [ ] Una sesión caducada muestra el aviso antes de enviar.
+- [ ] Una pregunta general («¿Cuántos países hay en el mundo?») se rechaza.
+- [ ] Una pregunta de FrostBase después del rechazo sigue funcionando.
 - [ ] Cancelar durante una consulta muestra el aviso.
 - [ ] Reiniciar el ESP32 no rompe el chat.
 - [ ] `last_agent_read_at` se actualiza después de una consulta.

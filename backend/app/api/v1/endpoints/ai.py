@@ -146,6 +146,16 @@ def chat(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
         ) from exc
 
+    if result.source == "guard":
+        reason = result.guard_reason or "blocked"
+        _audit(admin.id, "chat", 200, latency_ms=0, detail=f"scope_blocked:{reason}")
+        return AiChatOut(
+            conversation_id=None,
+            reply=result.reply,
+            source="guard",
+            latency_ms=0,
+        )
+
     details = []
     if result.recovered:
         details.append("session_recovered")
@@ -162,6 +172,7 @@ def chat(
     return AiChatOut(
         conversation_id=result.conversation_id,
         reply=result.reply,
+        source=result.source,
         latency_ms=result.latency_ms,
     )
 

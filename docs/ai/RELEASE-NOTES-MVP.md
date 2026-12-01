@@ -28,6 +28,9 @@ la respuesta completa.
 - Modo skill Lua para reducir la exposición del token en el prompt.
 - Endurecimiento de `agent-read`: rate limit previo a auth, allowlist opcional
   y auditoría de rechazos.
+- Alcance estricto: solo responde sobre FrostBase; rechaza conocimiento general
+  y jailbreak mediante prompt, contexto y una guardia en backend que no consume
+  cuota.
 
 ## Seguridad
 

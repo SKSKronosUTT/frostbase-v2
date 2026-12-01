@@ -689,9 +689,16 @@
       "AiChatOut": {
         "properties": {
           "conversation_id": {
-            "format": "uuid",
-            "title": "Conversation Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
           },
           "latency_ms": {
             "title": "Latency Ms",
@@ -708,7 +715,6 @@
           }
         },
         "required": [
-          "conversation_id",
           "reply",
           "latency_ms"
         ],
@@ -943,6 +949,11 @@
           },
           "requests": {
             "title": "Requests",
+            "type": "integer"
+          },
+          "scope_blocked": {
+            "default": 0,
+            "title": "Scope Blocked",
             "type": "integer"
           }
         },

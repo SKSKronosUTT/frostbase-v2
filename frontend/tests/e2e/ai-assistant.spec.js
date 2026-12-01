@@ -238,6 +238,18 @@ async function mockAgent(
           headers: chat.error.headers,
         });
       }
+      if (chat?.guard) {
+        return await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            conversation_id: null,
+            reply: chat.guard,
+            source: "guard",
+            latency_ms: 0,
+          }),
+        });
+      }
       return await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -417,6 +429,36 @@ test("historial: muestra el límite y la caducidad configurados", async ({ page 
   await expect(page.locator("#aiHistoryNote")).toContainText(
     "las sesiones caducan tras 12 h sin uso"
   );
+});
+
+test("alcance: rechaza una pregunta general sin borrar la conversación", async ({
+  page,
+}) => {
+  await mockAgent(page, {
+    conversations: [CONVERSATION_A],
+    chat: {
+      guard:
+        "Solo puedo ayudarte con datos de FrostBase: flota, alertas, viajes, rutas, contenedores y umbrales. ¿Qué dato de la operación quieres consultar?",
+    },
+  });
+  await page.goto("/ai.html");
+
+  await page.getByRole("button", { name: /Abrir Conversación del/ }).click();
+  await expect(page.getByText("¿Cuántas alertas hay?")).toBeVisible();
+
+  await page.locator("#aiMessage").fill("¿Cuántos países hay en el mundo?");
+  await page.locator("#aiSend").click();
+
+  await expect(page.getByText("Fuera de alcance")).toBeVisible();
+  await expect(
+    page.getByText("Solo puedo ayudarte con datos de FrostBase")
+  ).toBeVisible();
+  await expect(page.locator(".ai-history__item.is-active")).toContainText(
+    "Conversación del"
+  );
+
+  await page.reload();
+  await expect(page.getByText("¿Cuántas alertas hay?")).toBeVisible();
 });
 
 test("respuestas rápidas: estado de camión usa el selector", async ({ page }) => {

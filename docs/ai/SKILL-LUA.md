@@ -52,6 +52,9 @@ Ese archivo **no se versiona** (está en `.gitignore`).
 .\tasks.ps1 ai-prompt -Skill
 ```
 
+   El prompt incluye el bloque `ALCANCE (obligatorio)`: no lo elimine, porque es
+   la capa principal para rechazar preguntas generales.
+
 4. Active la skill (`activate_skill` con `frostbase`) y pruebe:
 
 ```json

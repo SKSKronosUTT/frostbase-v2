@@ -151,6 +151,7 @@ El backend no necesita cambios: el contrato WebIM es independiente del modelo.
 | Cortacircuito | 3 fallos → 30 s sin llamar (`AI_AGENT_BREAKER_*`) |
 | Respuestas rápidas | 30/min, sin cuota ni LLM (10 respuestas; estado/umbrales por camión) |
 | `agent-read` | 60/min, solo GET |
+| Guardia de alcance | Activa (`AI_AGENT_SCOPE_GUARD_ENABLED=true`); bloquea temas generales antes del agente y no consume cuota |
 
 ## 10. Diagnóstico rápido
 
@@ -165,6 +166,7 @@ El backend no necesita cambios: el contrato WebIM es independiente del modelo.
 | `400` en `agent-read` | `ALLOWED_HOSTS` sin la IP del backend | Añadir la IP y recrear `app` |
 | `429` al chatear | Otra consulta en curso o cuota | Esperar 3 s / 24 h |
 | Respuestas con datos viejos | Memoria de sesión | «Nueva conversación» (la anterior se conserva) o esperar el TTL |
+| El agente responde temas generales | Prompt del dispositivo desactualizado o guardia desactivada | Regenerar el prompt, revisar `AI_AGENT_SCOPE_GUARD_ENABLED` y mirar `scope_blocked` en `/ai/metrics` |
 | El agente no consulta la API | Prompt sin instrucciones o `cap_http_request` deshabilitada | Regenerar el prompt y habilitar la capacidad + allowlist |
 
 ## 11. Cambio de IP
@@ -332,3 +334,44 @@ Antes de una demo o entrega:
 
 No cerrar el MVP si falla el chat básico, el lock/cuota, la autenticación del
 agente, el historial, el respaldo o el rollback.
+
+## 18. Alcance estricto del asistente
+
+El agente solo responde sobre FrostBase: flota, camiones, dispositivos,
+lecturas, alertas, viajes, rutas, entregas, contenedores, conductores, umbrales
+y uso del panel. Las preguntas de conocimiento general se rechazan.
+
+Hay tres capas:
+
+1. **Prompt del dispositivo** (`scripts.agent_prompt`): contiene el bloque
+   `ALCANCE (obligatorio)` y ejemplos de rechazo. Debe regenerarse y copiarse
+   al ESP32 cuando cambie.
+2. **Contexto por mensaje** (`build_context`): añade `[Alcance obligatorio]` en
+   cada consulta. Protege aunque el prompt del dispositivo esté desactualizado.
+3. **Guardia determinista** (`app/services/ai_agent/scope.py`): bloquea casos
+   evidentes de conocimiento general, matemáticas y jailbreak antes de llamar
+   al ESP32. No consume cuota y se audita como `scope_blocked:<motivo>`.
+
+Configuración:
+
+```env
+AI_AGENT_SCOPE_GUARD_ENABLED=true
+```
+
+- Si aparecen falsos positivos, se puede desactivar temporalmente. El prompt y
+  el contexto siguen aplicando.
+- Los bloqueos no crean conversación ni se guardan en el historial del agente.
+- `/ai/metrics` expone `scope_blocked` para revisar cuántos intentos se
+  rechazaron.
+
+Procedimiento ante dudas:
+
+```powershell
+# Regenerar el prompt y revisarlo antes de copiarlo al ESP32
+.\tasks.ps1 ai-prompt -Skill
+# o, en modo HTTP clásico
+.\tasks.ps1 ai-prompt
+```
+
+Prueba mínima: «¿Cuántos países hay en el mundo?» debe rechazarse; «¿Cuántas
+alertas hay?» debe responder con datos.

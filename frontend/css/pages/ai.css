@@ -100,8 +100,12 @@
 }
 
 .ai-history__meta--expired {
-  color: var(--warning);
+  color: var(--warning-text);
   font-weight: 700;
+}
+
+[data-theme="dark"] .ai-history__meta--expired {
+  color: var(--warning);
 }
 
 .ai-history__actions {

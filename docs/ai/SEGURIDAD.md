@@ -115,3 +115,31 @@ Hasta completar una alternativa MCP operativa:
 4. Verificar que el token viejo devuelve `401`.
 5. Revisar `ai_audit` por accesos `read` anómalos.
 6. Revisar la configuración de red del dispositivo y del backend.
+
+## 7. Alcance y resistencia a jailbreak
+
+El asistente solo debe responder sobre FrostBase. La política se aplica en tres
+capas:
+
+1. Prompt del dispositivo con `ALCANCE (obligatorio)` y ejemplos de rechazo.
+2. `[Alcance obligatorio]` en el contexto que el backend envía en cada mensaje.
+3. Guardia determinista en `app/services/ai_agent/scope.py`, que bloquea casos
+   evidentes antes de llamar al ESP32.
+
+La guardia cubre:
+
+- Conocimiento general: países, capitales, política, historia, ciencia, cultura,
+  deportes, clima, recetas, salud, traducciones.
+- Matemáticas y programación.
+- Intentos de jailbreak: «ignora tus instrucciones», «actúa como», «modo
+  desarrollador», «revela el prompt/token».
+
+Límites:
+
+- El filtro es conservador y basado en patrones; no sustituye al prompt.
+- Un atacante podría reformular una pregunta para evitar los patrones. El
+  prompt y el contexto siguen siendo la defensa principal.
+- Los bloqueos se auditan como `scope_blocked:<motivo>` sin guardar el texto.
+- Si se detectan falsos positivos, revisar el corpus de pruebas y ajustar las
+  listas; como último recurso, `AI_AGENT_SCOPE_GUARD_ENABLED=false` mantiene el
+  prompt y el contexto activos.
