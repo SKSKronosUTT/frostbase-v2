@@ -13,7 +13,7 @@ from app.utils.pagination import decode_cursor, encode_cursor
 router = APIRouter(prefix="/alerts", tags=["Alertas"])
 
 AlertStatusFilter = Literal["activa", "resuelta"]
-AlertTypeFilter = Literal["temperatura", "humedad", "desconexion"]
+AlertTypeFilter = Literal["temperatura", "humedad", "desconexion", "puerta"]
 
 
 @router.get("", response_model=Page[AlertOut])

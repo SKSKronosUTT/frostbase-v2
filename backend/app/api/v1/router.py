@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     drivers,
     iot,
     readings,
+    reports,
     routes,
     settings,
     trucks,
@@ -30,3 +31,4 @@ api_router.include_router(driver.router)
 api_router.include_router(drivers.router)
 api_router.include_router(ai.router)
 api_router.include_router(agent_read.router)
+api_router.include_router(reports.router)

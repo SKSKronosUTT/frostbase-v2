@@ -116,6 +116,19 @@
       "css/pages/settings.css"
     ]
   },
+  "reports.html": {
+    "title": "Reportes | FrostBase",
+    "description": "Reportes operativos de cadena de frío, alertas, viajes e ingesta de FrostBase.",
+    "styles": [
+      "css/fonts.css",
+      "assets/vendors/fontawesome/fa-subset.css",
+      "css/tokens.css",
+      "css/base.css",
+      "css/components.css",
+      "css/layout.css",
+      "css/pages/reports.css"
+    ]
+  },
   "driver.html": {
     "title": "Portal del conductor | FrostBase",
     "description": "Portal del conductor: contenedor en vivo, ruta del día y alertas de la cadena de frío.",

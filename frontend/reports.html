@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <!-- @include head -->
+</head>
+<body data-page="reports">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <div class="app-shell">
+    <div class="sidebar" id="sidebar">
+      <!-- @include sidebar -->
+    </div>
+    <main id="main" tabindex="-1" class="main">
+      <header class="page-header">
+        <div class="page-header__title">
+          <span class="eyebrow">Operación</span>
+          <h1>Reportes</h1>
+          <p class="page-header__subtitle">
+            Agregados de cadena de frío, alertas, viajes e ingesta para el rango seleccionado.
+          </p>
+        </div>
+      </header>
+
+      <section class="card card--overflow-hidden" aria-labelledby="reportResultsTitle">
+        <form class="reports-filters" id="reportForm">
+          <div class="form-field">
+            <label for="reportPreset">Periodo</label>
+            <select class="select" id="reportPreset">
+              <option value="1">Hoy</option>
+              <option value="7" selected>Últimos 7 días</option>
+              <option value="30">Últimos 30 días</option>
+              <option value="90">Últimos 90 días</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="reportType">Reporte</label>
+            <select class="select" id="reportType"></select>
+          </div>
+          <div class="form-field">
+            <label for="reportFrom">Desde</label>
+            <input class="input" id="reportFrom" type="date" required />
+          </div>
+          <div class="form-field">
+            <label for="reportTo">Hasta</label>
+            <input class="input" id="reportTo" type="date" required />
+          </div>
+          <div class="form-field">
+            <label for="reportTruck">Camión</label>
+            <select class="select" id="reportTruck">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div class="form-field" id="reportGroupField">
+            <label for="reportGroupBy">Agrupar por</label>
+            <select class="select" id="reportGroupBy"></select>
+          </div>
+          <div class="form-field hidden" id="reportAlertTypeField">
+            <label for="reportAlertType">Tipo de alerta</label>
+            <select class="select" id="reportAlertType">
+              <option value="">Todas</option>
+              <option value="temperatura">Temperatura</option>
+              <option value="humedad">Humedad</option>
+              <option value="desconexion">Desconexión</option>
+              <option value="puerta">Puerta</option>
+            </select>
+          </div>
+          <div class="reports-filters__actions">
+            <button class="btn btn--primary btn--sm" type="submit">
+              <i class="fa-solid fa-filter" aria-hidden="true"></i> Generar
+            </button>
+            <div class="reports-format">
+              <label class="sr-only" for="exportFormat">Formato de exportación</label>
+              <select class="select" id="exportFormat">
+                <option value="xlsx" selected>Excel (XLSX)</option>
+                <option value="csv">CSV</option>
+              </select>
+            </div>
+            <button class="btn btn--ghost btn--sm" id="exportReport" type="button">
+              <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Exportar
+            </button>
+            <button class="btn btn--ghost btn--sm" id="printReport" type="button">
+              Imprimir
+            </button>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <span class="section-header__meta" id="reportStatus" role="status" aria-live="polite">—</span>
+          <div class="toolbar__group">
+            <button class="btn btn--ghost btn--sm" id="exportReadings" type="button">
+              <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Lecturas crudas
+            </button>
+          </div>
+        </div>
+
+        <h2 class="sr-only" id="reportResultsTitle">Resultados del reporte</h2>
+        <section class="kpi-grid reports-kpis" id="reportKpis" aria-label="Resumen del reporte"></section>
+
+        <div class="reports-warnings hidden" id="reportWarnings" role="status"></div>
+
+        <div class="table-wrap" role="region" aria-label="Tabla del reporte" tabindex="0">
+          <table class="table">
+            <thead id="reportTableHead">
+              <tr>
+                <th scope="col">Periodo</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody">
+              <tr>
+                <td>
+                  <div class="loading-block">
+                    <span class="spinner"></span> Cargando reportes…
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="reports-note" id="reportNote"></p>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-root" id="toastRoot"></div>
+  <script type="module" src="js/pages/reports.js"></script>
+</body>
+</html>

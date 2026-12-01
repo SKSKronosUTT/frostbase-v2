@@ -1263,6 +1263,198 @@
         "title": "AlertOut",
         "type": "object"
       },
+      "AlertsReportOut": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/ReportMeta"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AlertsRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AlertsSummary"
+          }
+        },
+        "required": [
+          "meta",
+          "summary",
+          "rows"
+        ],
+        "title": "AlertsReportOut",
+        "type": "object"
+      },
+      "AlertsRow": {
+        "properties": {
+          "acknowledged": {
+            "title": "Acknowledged",
+            "type": "integer"
+          },
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "alert_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Type"
+          },
+          "avg_resolution_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Resolution Seconds"
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket"
+          },
+          "max_resolution_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Resolution Seconds"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "truck_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Id"
+          },
+          "truck_plate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Plate"
+          }
+        },
+        "required": [
+          "total",
+          "active",
+          "resolved",
+          "acknowledged"
+        ],
+        "title": "AlertsRow",
+        "type": "object"
+      },
+      "AlertsSummary": {
+        "properties": {
+          "acknowledged": {
+            "title": "Acknowledged",
+            "type": "integer"
+          },
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "avg_resolution_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Resolution Seconds"
+          },
+          "by_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Type",
+            "type": "object"
+          },
+          "door_alerts": {
+            "title": "Door Alerts",
+            "type": "integer"
+          },
+          "max_resolution_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Resolution Seconds"
+          },
+          "p95_resolution_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Resolution Seconds"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "active",
+          "resolved",
+          "acknowledged",
+          "door_alerts"
+        ],
+        "title": "AlertsSummary",
+        "type": "object"
+      },
       "AssignTruckIn": {
         "properties": {
           "truck_id": {
@@ -1366,6 +1558,312 @@
           "can_start"
         ],
         "title": "CanStartTripOut",
+        "type": "object"
+      },
+      "ColdChainReportOut": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/ReportMeta"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ColdChainRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ColdChainSummary"
+          }
+        },
+        "required": [
+          "meta",
+          "summary",
+          "rows"
+        ],
+        "title": "ColdChainReportOut",
+        "type": "object"
+      },
+      "ColdChainRow": {
+        "properties": {
+          "alerts_started": {
+            "default": 0,
+            "title": "Alerts Started",
+            "type": "integer"
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket"
+          },
+          "first_reading_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Reading At"
+          },
+          "humidity_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Avg"
+          },
+          "humidity_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Max"
+          },
+          "humidity_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Min"
+          },
+          "in_range_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Range Pct"
+          },
+          "last_reading_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reading At"
+          },
+          "readings": {
+            "title": "Readings",
+            "type": "integer"
+          },
+          "readings_in_range": {
+            "title": "Readings In Range",
+            "type": "integer"
+          },
+          "readings_out_of_range": {
+            "title": "Readings Out Of Range",
+            "type": "integer"
+          },
+          "temperature_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Avg"
+          },
+          "temperature_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Max"
+          },
+          "temperature_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Min"
+          },
+          "truck_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Id"
+          },
+          "truck_plate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Plate"
+          }
+        },
+        "required": [
+          "readings",
+          "readings_in_range",
+          "readings_out_of_range"
+        ],
+        "title": "ColdChainRow",
+        "type": "object"
+      },
+      "ColdChainSummary": {
+        "properties": {
+          "alerts_started": {
+            "title": "Alerts Started",
+            "type": "integer"
+          },
+          "humidity_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Avg"
+          },
+          "humidity_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Max"
+          },
+          "humidity_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Min"
+          },
+          "in_range_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Range Pct"
+          },
+          "readings": {
+            "title": "Readings",
+            "type": "integer"
+          },
+          "readings_in_range": {
+            "title": "Readings In Range",
+            "type": "integer"
+          },
+          "readings_out_of_range": {
+            "title": "Readings Out Of Range",
+            "type": "integer"
+          },
+          "temperature_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Avg"
+          },
+          "temperature_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Max"
+          },
+          "temperature_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Min"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ReportThresholds"
+          },
+          "trucks_with_data": {
+            "title": "Trucks With Data",
+            "type": "integer"
+          },
+          "trucks_with_overrides": {
+            "title": "Trucks With Overrides",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "trucks_with_data",
+          "trucks_with_overrides",
+          "readings",
+          "readings_in_range",
+          "readings_out_of_range",
+          "alerts_started",
+          "thresholds"
+        ],
+        "title": "ColdChainSummary",
         "type": "object"
       },
       "DashboardAlert": {
@@ -3236,6 +3734,24 @@
         "title": "DriverUpdate",
         "type": "object"
       },
+      "FailureReasonOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "FailureReasonOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3247,6 +3763,237 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IngestionReportOut": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/ReportMeta"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/IngestionRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/IngestionSummary"
+          }
+        },
+        "required": [
+          "meta",
+          "summary",
+          "rows"
+        ],
+        "title": "IngestionReportOut",
+        "type": "object"
+      },
+      "IngestionRow": {
+        "properties": {
+          "bucket": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket"
+          },
+          "completeness_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completeness Pct"
+          },
+          "door_events": {
+            "title": "Door Events",
+            "type": "integer"
+          },
+          "door_open_events": {
+            "title": "Door Open Events",
+            "type": "integer"
+          },
+          "first_reading_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Reading At"
+          },
+          "gap_count": {
+            "title": "Gap Count",
+            "type": "integer"
+          },
+          "gap_seconds_total": {
+            "title": "Gap Seconds Total",
+            "type": "integer"
+          },
+          "last_reading_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reading At"
+          },
+          "max_gap_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Gap Seconds"
+          },
+          "readings": {
+            "title": "Readings",
+            "type": "integer"
+          },
+          "truck_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Id"
+          },
+          "truck_plate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Plate"
+          }
+        },
+        "required": [
+          "readings",
+          "gap_count",
+          "gap_seconds_total",
+          "door_events",
+          "door_open_events"
+        ],
+        "title": "IngestionRow",
+        "type": "object"
+      },
+      "IngestionSummary": {
+        "properties": {
+          "completeness_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completeness Pct"
+          },
+          "devices_reporting": {
+            "title": "Devices Reporting",
+            "type": "integer"
+          },
+          "disconnection_alerts": {
+            "title": "Disconnection Alerts",
+            "type": "integer"
+          },
+          "door_events": {
+            "title": "Door Events",
+            "type": "integer"
+          },
+          "door_open_events": {
+            "title": "Door Open Events",
+            "type": "integer"
+          },
+          "first_reading_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Reading At"
+          },
+          "gap_count": {
+            "title": "Gap Count",
+            "type": "integer"
+          },
+          "gap_seconds_total": {
+            "title": "Gap Seconds Total",
+            "type": "integer"
+          },
+          "last_reading_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reading At"
+          },
+          "max_gap_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Gap Seconds"
+          },
+          "readings": {
+            "title": "Readings",
+            "type": "integer"
+          },
+          "trucks_with_data": {
+            "title": "Trucks With Data",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "trucks_with_data",
+          "devices_reporting",
+          "readings",
+          "gap_count",
+          "gap_seconds_total",
+          "door_events",
+          "door_open_events",
+          "disconnection_alerts"
+        ],
+        "title": "IngestionSummary",
         "type": "object"
       },
       "IoTConfigResponse": {
@@ -4024,6 +4771,291 @@
         "title": "ReadingOut",
         "type": "object"
       },
+      "ReportCatalogOut": {
+        "properties": {
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "max_preview_rows": {
+            "title": "Max Preview Rows",
+            "type": "integer"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ReportKindOut"
+            },
+            "title": "Reports",
+            "type": "array"
+          },
+          "retention": {
+            "$ref": "#/components/schemas/ReportRetentionOut"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timezone",
+          "retention",
+          "max_preview_rows",
+          "reports",
+          "generated_at"
+        ],
+        "title": "ReportCatalogOut",
+        "type": "object"
+      },
+      "ReportKindOut": {
+        "properties": {
+          "default_group_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Group By"
+          },
+          "export_formats": {
+            "items": {
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "type": "string"
+            },
+            "title": "Export Formats",
+            "type": "array"
+          },
+          "group_by_options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Group By Options",
+            "type": "array"
+          },
+          "key": {
+            "enum": [
+              "cold-chain",
+              "alerts",
+              "trips",
+              "ingestion",
+              "readings"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_export_rows": {
+            "title": "Max Export Rows",
+            "type": "integer"
+          },
+          "max_range_days": {
+            "title": "Max Range Days",
+            "type": "integer"
+          },
+          "preview": {
+            "title": "Preview",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "preview",
+          "export_formats",
+          "max_range_days",
+          "max_export_rows"
+        ],
+        "title": "ReportKindOut",
+        "type": "object"
+      },
+      "ReportMeta": {
+        "properties": {
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "range": {
+            "$ref": "#/components/schemas/ReportRangeEcho"
+          },
+          "report": {
+            "enum": [
+              "cold-chain",
+              "alerts",
+              "trips",
+              "ingestion"
+            ],
+            "title": "Report",
+            "type": "string"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/ReportResolvedRange"
+          },
+          "row_limit": {
+            "title": "Row Limit",
+            "type": "integer"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ReportWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "report",
+          "generated_at",
+          "timezone",
+          "range",
+          "resolved",
+          "row_limit",
+          "truncated"
+        ],
+        "title": "ReportMeta",
+        "type": "object"
+      },
+      "ReportRangeEcho": {
+        "description": "Eco de los filtros recibidos para que el cliente pueda mostrarlos.",
+        "properties": {
+          "date_from": {
+            "format": "date",
+            "title": "Date From",
+            "type": "string"
+          },
+          "date_to": {
+            "format": "date",
+            "title": "Date To",
+            "type": "string"
+          },
+          "group_by": {
+            "title": "Group By",
+            "type": "string"
+          },
+          "truck_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Id"
+          }
+        },
+        "required": [
+          "date_from",
+          "date_to",
+          "group_by"
+        ],
+        "title": "ReportRangeEcho",
+        "type": "object"
+      },
+      "ReportResolvedRange": {
+        "description": "Intervalo UTC real usado en las consultas.",
+        "properties": {
+          "end_exclusive": {
+            "format": "date-time",
+            "title": "End Exclusive",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end_exclusive"
+        ],
+        "title": "ReportResolvedRange",
+        "type": "object"
+      },
+      "ReportRetentionOut": {
+        "properties": {
+          "readings_days": {
+            "title": "Readings Days",
+            "type": "integer"
+          },
+          "resolved_alerts_days": {
+            "title": "Resolved Alerts Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "readings_days",
+          "resolved_alerts_days"
+        ],
+        "title": "ReportRetentionOut",
+        "type": "object"
+      },
+      "ReportThresholds": {
+        "description": "Umbrales globales de referencia; los overrides por camión son internos.",
+        "properties": {
+          "humidity_max": {
+            "title": "Humidity Max",
+            "type": "number"
+          },
+          "humidity_min": {
+            "title": "Humidity Min",
+            "type": "number"
+          },
+          "temperature_max": {
+            "title": "Temperature Max",
+            "type": "number"
+          },
+          "temperature_min": {
+            "title": "Temperature Min",
+            "type": "number"
+          }
+        },
+        "required": [
+          "temperature_min",
+          "temperature_max",
+          "humidity_min",
+          "humidity_max"
+        ],
+        "title": "ReportThresholds",
+        "type": "object"
+      },
+      "ReportWarning": {
+        "description": "Aviso no bloqueante (retención, completitud no calculable, etc.).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ReportWarning",
+        "type": "object"
+      },
       "RouteBrief": {
         "properties": {
           "id": {
@@ -4738,6 +5770,256 @@
           "route_id"
         ],
         "title": "TripStartIn",
+        "type": "object"
+      },
+      "TripsReportOut": {
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/ReportMeta"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TripsRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TripsSummary"
+          }
+        },
+        "required": [
+          "meta",
+          "summary",
+          "rows"
+        ],
+        "title": "TripsReportOut",
+        "type": "object"
+      },
+      "TripsRow": {
+        "properties": {
+          "avg_order_delivery_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Order Delivery Seconds"
+          },
+          "avg_trip_duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Trip Duration Seconds"
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket"
+          },
+          "completed_trips": {
+            "title": "Completed Trips",
+            "type": "integer"
+          },
+          "delivered_orders": {
+            "title": "Delivered Orders",
+            "type": "integer"
+          },
+          "delivery_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Rate Pct"
+          },
+          "driver_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Id"
+          },
+          "driver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Name"
+          },
+          "failed_orders": {
+            "title": "Failed Orders",
+            "type": "integer"
+          },
+          "in_progress_trips": {
+            "title": "In Progress Trips",
+            "type": "integer"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "pending_orders": {
+            "title": "Pending Orders",
+            "type": "integer"
+          },
+          "top_failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Failure Reason"
+          },
+          "trips": {
+            "title": "Trips",
+            "type": "integer"
+          },
+          "truck_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Id"
+          },
+          "truck_plate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truck Plate"
+          }
+        },
+        "required": [
+          "trips",
+          "completed_trips",
+          "in_progress_trips",
+          "orders",
+          "delivered_orders",
+          "failed_orders",
+          "pending_orders"
+        ],
+        "title": "TripsRow",
+        "type": "object"
+      },
+      "TripsSummary": {
+        "properties": {
+          "avg_order_delivery_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Order Delivery Seconds"
+          },
+          "avg_trip_duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Trip Duration Seconds"
+          },
+          "completed_trips": {
+            "title": "Completed Trips",
+            "type": "integer"
+          },
+          "delivered_orders": {
+            "title": "Delivered Orders",
+            "type": "integer"
+          },
+          "delivery_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Rate Pct"
+          },
+          "failed_orders": {
+            "title": "Failed Orders",
+            "type": "integer"
+          },
+          "in_progress_trips": {
+            "title": "In Progress Trips",
+            "type": "integer"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "pending_orders": {
+            "title": "Pending Orders",
+            "type": "integer"
+          },
+          "top_failure_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/FailureReasonOut"
+            },
+            "title": "Top Failure Reasons",
+            "type": "array"
+          },
+          "trips": {
+            "title": "Trips",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "trips",
+          "completed_trips",
+          "in_progress_trips",
+          "orders",
+          "delivered_orders",
+          "failed_orders",
+          "pending_orders"
+        ],
+        "title": "TripsSummary",
         "type": "object"
       },
       "TruckCreate": {
@@ -6149,7 +7431,8 @@
                   "enum": [
                     "temperatura",
                     "humedad",
-                    "desconexion"
+                    "desconexion",
+                    "puerta"
                   ],
                   "type": "string"
                 },
@@ -8647,6 +9930,1302 @@
         "summary": "List Truck Readings",
         "tags": [
           "Lecturas"
+        ]
+      }
+    },
+    "/api/v1/reports/alerts": {
+      "get": {
+        "operationId": "alerts_report_api_v1_reports_alerts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "row_limit",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Row Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "enum": [
+                "day",
+                "type",
+                "truck"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alert_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "temperatura",
+                    "humedad",
+                    "desconexion",
+                    "puerta"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Alert Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alerts Report",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/alerts/export": {
+      "get": {
+        "operationId": "alerts_export_api_v1_reports_alerts_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "enum": [
+                "day",
+                "type",
+                "truck"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alert_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "temperatura",
+                    "humedad",
+                    "desconexion",
+                    "puerta"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Alert Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "excel",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Excel",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alerts Export",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/catalog": {
+      "get": {
+        "operationId": "report_catalog_api_v1_reports_catalog_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Report Catalog",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/cold-chain": {
+      "get": {
+        "operationId": "cold_chain_report_api_v1_reports_cold_chain_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "row_limit",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Row Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "enum": [
+                "day",
+                "truck",
+                "day_truck"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_empty",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Empty",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColdChainReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cold Chain Report",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/cold-chain/export": {
+      "get": {
+        "operationId": "cold_chain_export_api_v1_reports_cold_chain_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "enum": [
+                "day",
+                "truck",
+                "day_truck"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_empty",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Empty",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "excel",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Excel",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cold Chain Export",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/ingestion": {
+      "get": {
+        "operationId": "ingestion_report_api_v1_reports_ingestion_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "row_limit",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Row Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "enum": [
+                "day",
+                "truck",
+                "day_truck"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "device_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gap_threshold_seconds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 86400,
+                  "minimum": 10,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gap Threshold Seconds"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sampling_interval_seconds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3600,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sampling Interval Seconds"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_empty",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Empty",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ingestion Report",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/ingestion/export": {
+      "get": {
+        "operationId": "ingestion_export_api_v1_reports_ingestion_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "enum": [
+                "day",
+                "truck",
+                "day_truck"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "device_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gap_threshold_seconds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 86400,
+                  "minimum": 10,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gap Threshold Seconds"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sampling_interval_seconds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3600,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sampling Interval Seconds"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_empty",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Empty",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "excel",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Excel",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ingestion Export",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/readings/export": {
+      "get": {
+        "operationId": "readings_export_api_v1_reports_readings_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "device_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "excel",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Excel",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Readings Export",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/trips": {
+      "get": {
+        "operationId": "trips_report_api_v1_reports_trips_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "row_limit",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Row Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "enum": [
+                "day",
+                "driver",
+                "truck"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "driver_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Driver Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripsReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trips Report",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/api/v1/reports/trips/export": {
+      "get": {
+        "operationId": "trips_export_api_v1_reports_trips_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "truck_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Truck Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "enum": [
+                "day",
+                "driver",
+                "truck"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "driver_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Driver Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "excel",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Excel",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trips Export",
+        "tags": [
+          "Reportes"
         ]
       }
     },

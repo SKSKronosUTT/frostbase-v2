@@ -64,6 +64,17 @@ class Settings(BaseSettings):
     readings_retention_days: int = 90
     resolved_alerts_retention_days: int = 365
     retention_check_seconds: int = 86400
+
+    # Reportes: límites de rango, filas y caché de la vista previa.
+    report_telemetry_max_range_days: int = 90
+    report_alerts_max_range_days: int = 366
+    report_trips_max_range_days: int = 366
+    report_max_preview_rows: int = 10000
+    report_max_export_rows: int = 100000
+    report_cache_seconds: int = 30
+    report_preview_rate_limit: int = 60
+    report_export_rate_limit: int = 10
+
     iot_device_rate_limit: int = 30
     iot_ip_rate_limit: int = 120
     login_ip_rate_limit: int = 5
