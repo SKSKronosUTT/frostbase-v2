@@ -111,6 +111,7 @@ export const ALERT_TYPES = {
   temperatura: { label: "Temperatura", icon: "fa-temperature-half" },
   humedad: { label: "Humedad", icon: "fa-droplet" },
   desconexion: { label: "Desconexión", icon: "fa-plug-circle-xmark" },
+  puerta: { label: "Puerta", icon: "fa-lock" },
 };
 
 export const ALERT_STATUS = {
