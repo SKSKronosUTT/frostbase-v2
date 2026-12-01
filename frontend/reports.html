@@ -67,13 +67,15 @@
             <button class="btn btn--primary btn--sm" type="submit">
               <i class="fa-solid fa-filter" aria-hidden="true"></i> Generar
             </button>
-            <button
-              class="btn btn--ghost btn--sm"
-              id="exportCsv"
-              type="button"
-              title="Descarga un CSV compatible con Excel"
-            >
-              <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> CSV para Excel
+            <div class="reports-format">
+              <label class="sr-only" for="exportFormat">Formato de exportación</label>
+              <select class="select" id="exportFormat">
+                <option value="xlsx" selected>Excel (XLSX)</option>
+                <option value="csv">CSV</option>
+              </select>
+            </div>
+            <button class="btn btn--ghost btn--sm" id="exportReport" type="button">
+              <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Exportar
             </button>
             <button class="btn btn--ghost btn--sm" id="printReport" type="button">
               Imprimir

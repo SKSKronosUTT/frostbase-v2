@@ -536,7 +536,7 @@ Agregados de solo lectura sobre las lecturas, alertas, viajes y eventos de puert
 | `GET` | `/reports/{reporte}/export` | CSV de los cuatro reportes agregados |
 | `GET` | `/reports/readings/export` | CSV de lecturas crudas |
 
-Parámetros comunes: `date_from` y `date_to` (`YYYY-MM-DD`, locales e inclusivos; por defecto últimos 7 días), `truck_id`, `group_by`, `row_limit` (1–10 000, solo vista previa) e `include_empty` (solo agrupación por camión). Cada reporte añade sus filtros: `alert_type` en alertas; `driver_id` en viajes; `device_id`, `gap_threshold_seconds` y `sampling_interval_seconds` en ingesta; `device_id` en lecturas crudas. En las exportaciones, `format=csv` y `excel=true` activan el formato compatible con Excel.
+Parámetros comunes: `date_from` y `date_to` (`YYYY-MM-DD`, locales e inclusivos; por defecto últimos 7 días), `truck_id`, `group_by`, `row_limit` (1–10 000, solo vista previa) e `include_empty` (solo agrupación por camión). Cada reporte añade sus filtros: `alert_type` en alertas; `driver_id` en viajes; `device_id`, `gap_threshold_seconds` y `sampling_interval_seconds` en ingesta; `device_id` en lecturas crudas. En las exportaciones, `format=csv|xlsx` selecciona el formato; `excel=true` solo aplica al CSV.
 
 Rangos máximos: 90 días para telemetría (`cold-chain`, `ingestion`, `readings`) y 366 para `alerts` y `trips`. Las fechas se resuelven en `APP_TIMEZONE` como `[inicio local, fin local + 1 día)`, de modo que un día local puede durar 23 o 25 horas por el horario de verano.
 
@@ -569,7 +569,7 @@ La respuesta JSON comparte un sobre `meta` con `range`, `resolved` (inicio/fin e
 
 `group_by`: `day`, `truck`, `day_truck` en cadena de frío e ingesta; `day`, `type`, `truck` en alertas; `day`, `driver`, `truck` en viajes.
 
-Exportación CSV: `format=csv` (por defecto), UTF-8 con BOM, delimitador coma (RFC 4180), fin de línea CRLF y cabecera en español. `excel=true` antepone la directiva `sep=,` para que Excel separe las columnas aunque la configuración regional use otro separador de lista. Se devuelve `Content-Disposition: attachment` y `X-Report-Rows`. Límite de 100 000 filas; si se supera, `422` con indicación de reducir el rango o filtrar por camión. Las celdas de texto que empiezan por `=`, `+`, `-`, `@` se neutralizan para evitar inyección de fórmulas.
+Exportación: `format=csv` (por defecto) o `format=xlsx`. El CSV es UTF-8 con BOM, delimitador coma (RFC 4180), fin de línea CRLF y cabecera en español; `excel=true` antepone `sep=,` para que Excel separe las columnas aunque la configuración regional use otro separador de lista. El XLSX incluye hoja **Resumen** y hoja **Datos**, encabezados con estilo, anchos de columna, filtros, panel congelado y formatos numéricos/fechas. Se devuelve `Content-Disposition: attachment` y `X-Report-Rows`. Límite de 100 000 filas; si se supera, `422` con indicación de reducir el rango o filtrar por camión. Las celdas de texto que empiezan por `=`, `+`, `-`, `@` se neutralizan en CSV para evitar inyección de fórmulas.
 
 Rate limit: 60 req/min para vistas previas y 10 req/min para exportaciones por administrador; al excederse, `429` con `Retry-After`.
 

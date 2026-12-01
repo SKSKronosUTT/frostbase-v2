@@ -3,7 +3,6 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
-from fastapi.responses import StreamingResponse
 
 from app.api.deps import CurrentAdmin, DbSession
 from app.core.config import settings
@@ -99,8 +98,10 @@ def cold_chain_export(
     response: Response,
     db: DbSession,
     admin: CurrentAdmin,
-) -> StreamingResponse:
+) -> Response:
     _check_rate_limit(_export_limiter, request, response, admin)
+    if query.format == "xlsx":
+        return report_service.cold_chain_xlsx(db, query)
     return report_service.cold_chain_csv(db, query)
 
 
@@ -128,8 +129,10 @@ def alerts_export(
     response: Response,
     db: DbSession,
     admin: CurrentAdmin,
-) -> StreamingResponse:
+) -> Response:
     _check_rate_limit(_export_limiter, request, response, admin)
+    if query.format == "xlsx":
+        return report_service.alerts_xlsx(db, query)
     return report_service.alerts_csv(db, query)
 
 
@@ -157,8 +160,10 @@ def trips_export(
     response: Response,
     db: DbSession,
     admin: CurrentAdmin,
-) -> StreamingResponse:
+) -> Response:
     _check_rate_limit(_export_limiter, request, response, admin)
+    if query.format == "xlsx":
+        return report_service.trips_xlsx(db, query)
     return report_service.trips_csv(db, query)
 
 
@@ -186,8 +191,10 @@ def ingestion_export(
     response: Response,
     db: DbSession,
     admin: CurrentAdmin,
-) -> StreamingResponse:
+) -> Response:
     _check_rate_limit(_export_limiter, request, response, admin)
+    if query.format == "xlsx":
+        return report_service.ingestion_xlsx(db, query)
     return report_service.ingestion_csv(db, query)
 
 
@@ -203,6 +210,8 @@ def readings_export(
     response: Response,
     db: DbSession,
     admin: CurrentAdmin,
-) -> StreamingResponse:
+) -> Response:
     _check_rate_limit(_export_limiter, request, response, admin)
+    if query.format == "xlsx":
+        return report_service.readings_xlsx(db, query)
     return report_service.readings_csv(db, query)

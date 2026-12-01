@@ -17,7 +17,7 @@ from decimal import Decimal
 from typing import Any, cast
 
 from fastapi import HTTPException, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.cache import cache_get, cache_set
@@ -49,7 +49,7 @@ from app.schemas.report import (
     TripsRow,
     TripsSummary,
 )
-from app.services import settings_service
+from app.services import report_xlsx, settings_service
 from app.utils.time import ensure_utc, utcnow
 
 REPORT_LABELS = {
@@ -240,7 +240,7 @@ def get_catalog() -> ReportCatalogOut:
             key=cast(ReportKey, report),
             label=REPORT_LABELS[report],
             preview=report != "readings",
-            export_formats=["csv"],
+            export_formats=["csv", "xlsx"],
             default_group_by=DEFAULT_GROUP_BY[report],
             group_by_options=GROUP_BY_OPTIONS[report],
             max_range_days=_max_range_days(report),
@@ -1159,10 +1159,10 @@ def _csv_response(
     )
 
 
-def _filename(report: str, resolved: ResolvedRange) -> str:
+def _filename(report: str, resolved: ResolvedRange, extension: str = "csv") -> str:
     return (
         f"frostbase_{report}_{resolved.date_from.isoformat()}_"
-        f"{resolved.date_to.isoformat()}.csv"
+        f"{resolved.date_to.isoformat()}.{extension}"
     )
 
 
@@ -1421,4 +1421,125 @@ def readings_csv(db: Session, query: Any) -> StreamingResponse:
         rows(),
         row_count=count,
         excel=query.excel,
+    )
+
+
+# --------------------------------------------------------------------------
+# Exportación XLSX
+# --------------------------------------------------------------------------
+
+
+def _xlsx_meta(title: str, query: Any, resolved: ResolvedRange) -> report_xlsx.XlsxMeta:
+    return report_xlsx.XlsxMeta(
+        title=title,
+        date_from=resolved.date_from,
+        date_to=resolved.date_to,
+        start_utc=resolved.start_utc,
+        end_utc=resolved.end_utc,
+        truck_id=query.truck_id,
+        group_by=getattr(query, "group_by", "") or "",
+    )
+
+
+def cold_chain_xlsx(db: Session, query: Any) -> Response:
+    resolved = resolve_range(query, "cold-chain")
+    summary, rows, _truncated = _cold_chain_payload(db, query, resolved, limit=None)
+    _ensure_export_size(len(rows))
+    content = report_xlsx.cold_chain_workbook(
+        _xlsx_meta("Cadena de frío", query, resolved), summary, rows
+    )
+    return report_xlsx.response(
+        _filename("cadena-frio", resolved, "xlsx"),
+        content,
+        row_count=len(rows),
+    )
+
+
+def alerts_xlsx(db: Session, query: Any) -> Response:
+    resolved = resolve_range(query, "alerts")
+    summary, rows, _truncated = _alerts_payload(db, query, resolved, limit=None)
+    _ensure_export_size(len(rows))
+    content = report_xlsx.alerts_workbook(
+        _xlsx_meta("Alertas", query, resolved), summary, rows
+    )
+    return report_xlsx.response(
+        _filename("alertas", resolved, "xlsx"),
+        content,
+        row_count=len(rows),
+    )
+
+
+def trips_xlsx(db: Session, query: Any) -> Response:
+    resolved = resolve_range(query, "trips")
+    summary, rows, _truncated = _trips_payload(db, query, resolved, limit=None)
+    _ensure_export_size(len(rows))
+    content = report_xlsx.trips_workbook(
+        _xlsx_meta("Viajes y entregas", query, resolved), summary, rows
+    )
+    return report_xlsx.response(
+        _filename("viajes", resolved, "xlsx"),
+        content,
+        row_count=len(rows),
+    )
+
+
+def ingestion_xlsx(db: Session, query: Any) -> Response:
+    resolved = resolve_range(query, "ingestion")
+    summary, rows, _truncated = _ingestion_payload(db, query, resolved, limit=None)
+    _ensure_export_size(len(rows))
+    content = report_xlsx.ingestion_workbook(
+        _xlsx_meta("Ingesta y conectividad", query, resolved), summary, rows
+    )
+    return report_xlsx.response(
+        _filename("ingesta", resolved, "xlsx"),
+        content,
+        row_count=len(rows),
+    )
+
+
+def readings_xlsx(db: Session, query: Any) -> Response:
+    resolved = resolve_range(query, "readings")
+    setting = settings_service.get_settings(db)
+    count = reports_repo.readings_count(
+        db,
+        start_utc=resolved.start_utc,
+        end_utc=resolved.end_utc,
+        truck_id=query.truck_id,
+        device_id=query.device_id,
+    )
+    _ensure_export_size(count)
+
+    def rows() -> Iterator[list[Any]]:
+        with SessionLocal() as stream_db:
+            for row in reports_repo.readings_stream(
+                stream_db,
+                start_utc=resolved.start_utc,
+                end_utc=resolved.end_utc,
+                truck_id=query.truck_id,
+                device_id=query.device_id,
+                global_temp_min=setting.temperature_min,
+                global_temp_max=setting.temperature_max,
+                global_hum_min=setting.humidity_min,
+                global_hum_max=setting.humidity_max,
+            ):
+                yield [
+                    row["received_at"],
+                    row["reading_timestamp"],
+                    row["truck_id"],
+                    row["truck_plate"],
+                    row["device_identifier"],
+                    row["temperature"],
+                    row["humidity"],
+                    row["latitude"],
+                    row["longitude"],
+                    row["en_rango"],
+                ]
+
+    content = report_xlsx.readings_workbook(
+        _xlsx_meta("Lecturas detalladas", query, resolved), count, rows()
+    )
+    return report_xlsx.response(
+        _filename("lecturas", resolved, "xlsx"),
+        content,
+        row_count=count,
     )

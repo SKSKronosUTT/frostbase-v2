@@ -29,6 +29,16 @@
   flex: 1 1 auto;
 }
 
+.reports-format {
+  display: flex;
+}
+
+.reports-format .select {
+  min-width: 138px;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-sm);
+}
+
 .reports-kpis {
   padding: var(--space-7) var(--space-7) 0;
 }

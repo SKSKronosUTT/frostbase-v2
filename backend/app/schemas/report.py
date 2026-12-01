@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 ReportKey = Literal["cold-chain", "alerts", "trips", "ingestion", "readings"]
 PreviewReportKey = Literal["cold-chain", "alerts", "trips", "ingestion"]
-ExportFormat = Literal["csv"]
+ExportFormat = Literal["csv", "xlsx"]
 AlertType = Literal["temperatura", "humedad", "desconexion", "puerta"]
 
 ColdChainGroupBy = Literal["day", "truck", "day_truck"]

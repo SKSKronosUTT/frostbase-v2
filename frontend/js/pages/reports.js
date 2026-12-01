@@ -56,13 +56,14 @@ const reportGroup = qs("#reportGroupBy");
 const reportGroupField = qs("#reportGroupField");
 const reportAlertType = qs("#reportAlertType");
 const reportAlertTypeField = qs("#reportAlertTypeField");
+const exportFormat = qs("#exportFormat");
 const reportKpis = qs("#reportKpis");
 const reportWarnings = qs("#reportWarnings");
 const reportStatus = qs("#reportStatus");
 const reportNote = qs("#reportNote");
 const tableHead = qs("#reportTableHead");
 const tableBody = qs("#reportTableBody");
-const exportButton = qs("#exportCsv");
+const exportButton = qs("#exportReport");
 const exportReadingsButton = qs("#exportReadings");
 
 // --------------------------------------------------------------------------
@@ -536,8 +537,10 @@ function buildParams({ forExport = false } = {}) {
     params.set("alert_type", state.alertType);
   }
   if (forExport) {
-    params.set("format", "csv");
-    params.set("excel", "true");
+    params.set("format", exportFormat.value);
+    if (exportFormat.value === "csv") {
+      params.set("excel", "true");
+    }
   }
   return params;
 }
@@ -546,9 +549,11 @@ function readingsParams() {
   const params = new URLSearchParams({
     date_from: state.from,
     date_to: state.to,
-    format: "csv",
-    excel: "true",
+    format: exportFormat.value,
   });
+  if (exportFormat.value === "csv") {
+    params.set("excel", "true");
+  }
   if (state.truckId) params.set("truck_id", state.truckId);
   return params;
 }

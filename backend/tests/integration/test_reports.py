@@ -5,9 +5,11 @@ resúmenes, exportación CSV y la frontera de zona horaria local.
 """
 
 from datetime import UTC, datetime, time, timedelta
+from io import BytesIO
 from zoneinfo import ZoneInfo
 
 import pytest
+from openpyxl import load_workbook
 
 from app.core.config import settings
 from app.core.database import SessionLocal
@@ -89,6 +91,7 @@ def test_reports_require_admin(client, login):
         "ingestion",
         "readings",
     }
+    assert all("xlsx" in item["export_formats"] for item in body["reports"])
 
 
 def test_reports_reject_driver(client, login, create_driver):
@@ -116,9 +119,7 @@ def test_report_range_validation(admin_session):
     assert "rango máximo" in too_wide.json()["detail"]
 
 
-def test_cold_chain_summary_and_grouping(
-    admin_session, create_truck, create_device
-):
+def test_cold_chain_summary_and_grouping(admin_session, create_truck, create_device):
     truck_id = create_truck(plate="REP-TRUCK-1")
     device_pk, _, _ = create_device(truck_id, device_id="ESP32-REP-001")
     today = _today()
@@ -209,9 +210,7 @@ def test_cold_chain_truncation_and_include_empty(
     assert rows["REP-EMPTY-B"]["in_range_pct"] is None
 
 
-def test_cold_chain_uses_local_day_boundary(
-    admin_session, create_truck, create_device
-):
+def test_cold_chain_uses_local_day_boundary(admin_session, create_truck, create_device):
     truck_id = create_truck(plate="REP-TZ")
     device_pk, _, _ = create_device(truck_id, device_id="ESP32-REP-TZ")
     _seed_readings(
@@ -460,3 +459,72 @@ def test_csv_exports(admin_session, create_truck, create_device):
         params={"date_from": "2026-01-01", "date_to": "2026-06-01"},
     )
     assert too_wide.status_code == 422
+
+
+def test_xlsx_exports(admin_session, create_truck, create_device):
+    truck_id = create_truck(plate="REP-XLSX")
+    device_pk, _, _ = create_device(truck_id, device_id="ESP32-REP-XLSX")
+    today = _today()
+    _seed_readings(
+        device_pk,
+        truck_id,
+        [(_local_datetime(0, 8), -2.0, 80.0)],
+    )
+
+    response = admin_session.get(
+        "/api/v1/reports/cold-chain/export",
+        params={
+            "date_from": today,
+            "date_to": today,
+            "group_by": "truck",
+            "format": "xlsx",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["content-type"] == (
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    assert response.headers["content-disposition"].endswith('.xlsx"')
+    assert response.headers["x-report-rows"] == "1"
+
+    workbook = load_workbook(BytesIO(response.content))
+    assert workbook.sheetnames == ["Resumen", "Datos"]
+    summary = workbook["Resumen"]
+    data = workbook["Datos"]
+    assert summary["A1"].value == "Cadena de frío"
+    assert data["A1"].value == "Cadena de frío"
+    assert data["A4"].value == "Periodo"
+    assert data["B4"].value == "Camión"
+    assert data["C4"].value == "Lecturas"
+    assert data["B5"].value == "REP-XLSX"
+    assert data["C5"].value == 1
+    assert data.freeze_panes == "A5"
+    assert data.auto_filter.ref
+    assert data["A4"].font.bold is True
+
+    raw = admin_session.get(
+        "/api/v1/reports/readings/export",
+        params={"date_from": today, "date_to": today, "format": "xlsx"},
+    )
+    assert raw.status_code == 200
+    raw_workbook = load_workbook(BytesIO(raw.content))
+    assert raw_workbook.sheetnames == ["Datos"]
+    raw_data = raw_workbook["Datos"]
+    assert raw_data["A1"].value == "Lecturas detalladas"
+    assert raw_data["A4"].value == "Recibido"
+    assert raw_data["E5"].value == "ESP32-REP-XLSX"
+
+    invalid = admin_session.get(
+        "/api/v1/reports/cold-chain/export",
+        params={"date_from": today, "date_to": today, "format": "pdf"},
+    )
+    assert invalid.status_code == 422
+
+    for report in ("alerts", "trips", "ingestion"):
+        exported = admin_session.get(
+            f"/api/v1/reports/{report}/export",
+            params={"date_from": today, "date_to": today, "format": "xlsx"},
+        )
+        assert exported.status_code == 200
+        exported_workbook = load_workbook(BytesIO(exported.content))
+        assert exported_workbook.sheetnames == ["Resumen", "Datos"]
