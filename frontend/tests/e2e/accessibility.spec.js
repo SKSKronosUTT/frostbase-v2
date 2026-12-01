@@ -37,6 +37,7 @@ const PAGES = [
     requires: "truckId",
   },
   { path: "alerts.html", label: "alertas" },
+  { path: "reports.html", label: "reportes" },
   { path: "settings.html", label: "configuración" },
   { path: "ai.html", label: "asistente IA" },
   { path: "driver.html", label: "portal del conductor" },

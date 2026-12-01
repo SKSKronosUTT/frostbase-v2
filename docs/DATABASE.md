@@ -319,6 +319,18 @@ La cuota se incrementa con un UPSERT atómico (`count = count + 1` solo si
 del agente usa `pg_try_advisory_lock(7712028)`: una consulta concurrente a la
 vez en todo el despliegue.
 
+## Índices de reportes
+
+La migración `0015_report_indexes` añade índices orientados a los agregados por rango, que no cubrían los índices del panel en tiempo real:
+
+| Índice | Tabla | Uso |
+|---|---|---|
+| `ix_readings_timestamp_brin` (BRIN) | `readings` | Rangos amplios de lecturas; tabla append-only |
+| `ix_alerts_started_at` | `alerts` | Conteos y tiempos de resolución por fecha |
+| `ix_alerts_type_started` | `alerts` | Filtro por tipo y rango |
+| `ix_trips_started_at` | `trips` | Viajes por rango |
+| `ix_door_events_truck_time` | `door_events` | Eventos de puerta por camión y rango |
+
 ## Migraciones
 
 ```bash

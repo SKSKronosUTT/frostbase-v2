@@ -522,6 +522,59 @@ La alerta `puerta` (G7) la crea el watcher cuando un evento de apertura supera e
 
 ---
 
+## Reportes (administrador)
+
+Agregados de solo lectura sobre las lecturas, alertas, viajes y eventos de puerta. Todos los endpoints exigen rol administrador y son `GET` (sin CSRF).
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/reports/catalog` | Catálogo, límites de rango, retención y formatos |
+| `GET` | `/reports/cold-chain` | Cadena de frío por día/camión |
+| `GET` | `/reports/alerts` | Alertas por día/tipo/camión |
+| `GET` | `/reports/trips` | Viajes y entregas por día/conductor/camión |
+| `GET` | `/reports/ingestion` | Ingesta, huecos y conectividad |
+| `GET` | `/reports/{reporte}/export` | CSV de los cuatro reportes agregados |
+| `GET` | `/reports/readings/export` | CSV de lecturas crudas |
+
+Parámetros comunes: `date_from` y `date_to` (`YYYY-MM-DD`, locales e inclusivos; por defecto últimos 7 días), `truck_id`, `group_by`, `row_limit` (1–10 000, solo vista previa) e `include_empty` (solo agrupación por camión). Cada reporte añade sus filtros: `alert_type` en alertas; `driver_id` en viajes; `device_id`, `gap_threshold_seconds` y `sampling_interval_seconds` en ingesta; `device_id` en lecturas crudas.
+
+Rangos máximos: 90 días para telemetría (`cold-chain`, `ingestion`, `readings`) y 366 para `alerts` y `trips`. Las fechas se resuelven en `APP_TIMEZONE` como `[inicio local, fin local + 1 día)`, de modo que un día local puede durar 23 o 25 horas por el horario de verano.
+
+La respuesta JSON comparte un sobre `meta` con `range`, `resolved` (inicio/fin en UTC), `row_limit`, `truncated` y `warnings`; el `summary` siempre cubre el rango completo aunque `rows` se trunque.
+
+```json
+{
+  "meta": {
+    "report": "cold-chain",
+    "generated_at": "2026-11-30T18:00:00Z",
+    "timezone": "America/Tijuana",
+    "range": {
+      "date_from": "2026-11-01",
+      "date_to": "2026-11-30",
+      "truck_id": null,
+      "group_by": "day"
+    },
+    "resolved": {
+      "start": "2026-11-01T07:00:00Z",
+      "end_exclusive": "2026-12-01T08:00:00Z"
+    },
+    "row_limit": 1000,
+    "truncated": false,
+    "warnings": []
+  },
+  "summary": {},
+  "rows": []
+}
+```
+
+`group_by`: `day`, `truck`, `day_truck` en cadena de frío e ingesta; `day`, `type`, `truck` en alertas; `day`, `driver`, `truck` en viajes.
+
+Exportación CSV: `format=csv` (por defecto), UTF-8 con BOM, separador `;`, fin de línea CRLF y cabecera en español. Se devuelve `Content-Disposition: attachment` y `X-Report-Rows`. Límite de 100 000 filas; si se supera, `422` con indicación de reducir el rango o filtrar por camión. Las celdas de texto que empiezan por `=`, `+`, `-`, `@` se neutralizan para evitar inyección de fórmulas.
+
+Rate limit: 60 req/min para vistas previas y 10 req/min para exportaciones por administrador; al excederse, `429` con `Retry-After`.
+
+---
+
 ## Configuración
 
 | Método | Ruta | Descripción |

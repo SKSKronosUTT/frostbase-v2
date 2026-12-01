@@ -423,7 +423,7 @@ Checklist mínimo para cualquier página o componente:
 - [ ] `prefers-reduced-motion` respetado.
 - [ ] Mapas con `role="region"`, nombre y resumen textual.
 
-La suite `tests/e2e/accessibility.spec.js` audita las 12 páginas en ambos temas con umbral `moderate` y prueba skip link, drawer, tabs y errores de login.
+La suite `tests/e2e/accessibility.spec.js` audita las 13 páginas en ambos temas con umbral `moderate` y prueba skip link, drawer, tabs y errores de login.
 
 ---
 
