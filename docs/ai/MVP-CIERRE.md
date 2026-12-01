@@ -15,6 +15,7 @@ versión posterior.
 | Robustez | ✅ `boot_id`, recuperación, cortacircuito, límites y cuota |
 | Observabilidad | ✅ Auditoría sin contenido, métricas, `/ai/usage`, salud del pull |
 | Seguridad | ✅ Token RO, rate limit previo a auth, allowlist, skill Lua |
+| Alcance estricto | ✅ Solo FrostBase; rechazo de temas generales y jailbreak con guardia en backend |
 | Espera y cancelación | ✅ Temporizador, fases y cancelación local |
 | Higiene de datos | ✅ Limpieza segura de alertas de prueba |
 | Pruebas | ✅ Backend, E2E, axe, XSS y carga de concurrencia |
@@ -68,6 +69,7 @@ cliente y aplica autenticación, CSRF, límites, lock y auditoría.
 - La cuota y el lock son correctos con dos workers.
 - Reiniciar el ESP32 no rompe el chat.
 - La UI muestra espera, error, cuota, historial y cancelación.
+- El asistente rechaza preguntas generales y sigue respondiendo sobre FrostBase.
 - La suite backend y E2E está en verde.
 - La operación está documentada y hay un procedimiento de rollback.
 

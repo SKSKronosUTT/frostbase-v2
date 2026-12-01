@@ -530,6 +530,29 @@ Header obligatorio: Authorization: Bearer <AI_AGENT_READ_TOKEN>
   borrada, rotación por `boot_id`, cuota, lock, token RO sin escritura y
   saneado de motivos de fallo.
 
+**B8 · Alcance estricto del asistente (2026-11-30)**
+
+- El agente solo responde sobre FrostBase y su operación. Las preguntas de
+  conocimiento general (geografía, historia, política, ciencia, cultura,
+  deportes, matemáticas, programación, salud, consejos, recetas, traducciones)
+  se rechazan con una frase breve y una oferta de temas operativos.
+- **Prompt**: `scripts/agent_prompt.py` incluye el bloque `ALCANCE
+  (obligatorio)` en los modos HTTP y skill. Antes faltaba, aunque estaba
+  documentado en `docs/ai/prompt-sistema.md`; regenerar y copiar al ESP32.
+- **Contexto**: `build_context()` añade `[Alcance obligatorio]` en cada
+  mensaje, de modo que el backend refuerza la política sin esperar a que se
+  actualice el dispositivo.
+- **Guardia determinista**: `app/services/ai_agent/scope.py` bloquea casos
+  evidentes antes de llamar al agente (`off_topic`, `math`, `jailbreak`). No
+  consume cuota, no crea conversación y se audita como
+  `scope_blocked:<motivo>`.
+- **Flag**: `AI_AGENT_SCOPE_GUARD_ENABLED` (por defecto `true`). Si se
+  desactiva, el prompt y el contexto siguen aplicando.
+- **Métricas**: `/ai/metrics` incluye `scope_blocked` para revisar intentos
+  rechazados sin guardar el texto de la pregunta.
+- **UI**: el rechazo se muestra como «Fuera de alcance» y no borra la
+  conversación activa.
+
 ## 12. Siguientes pasos
 
 1. ~~Sondeo, contrato, backend, UI, pull y respuestas rápidas~~ ✅.

@@ -278,10 +278,14 @@ El asistente responde con un resumen de datos actuales (alertas, flota, viajes
 y rutas). Las **sugerencias rápidas** se calculan en el servidor sin LLM
 (respuesta instantánea y sin consumir cuota) y se etiquetan «Datos del sistema».
 Las consultas libres pasan por el modelo externo configurado en el ESP32
-(DeepSeek) y el texto del chat no se guarda en el servidor. Detalles técnicos en
-`docs/AI-AGENT.md` (incluye los endpoints `agent-read` con token de solo lectura
-para que el agente consulte datos frescos). El uso se audita sin guardar el
-texto del chat y se resume en `GET /api/v1/ai/metrics`.
+(DeepSeek) y el texto del chat no se guarda en el servidor. El asistente tiene
+**alcance estricto**: solo responde sobre FrostBase y rechaza preguntas de
+conocimiento general. La guardia se controla con
+`AI_AGENT_SCOPE_GUARD_ENABLED=true` y se complementa con el prompt del
+dispositivo. Detalles técnicos en `docs/AI-AGENT.md` (incluye los endpoints
+`agent-read` con token de solo lectura para que el agente consulte datos
+frescos). El uso se audita sin guardar el texto del chat y se resume en
+`GET /api/v1/ai/metrics`.
 
 > **MVP cerrado sin streaming.** La UI muestra tiempo, fase y cancelación
 > local; el WebSocket del ESP32 no emite deltas de texto. Alcance, checklist y
