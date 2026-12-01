@@ -17,6 +17,7 @@ from app.utils.time import utcnow
 
 ALLOWED_ROLES = {"user", "assistant", "system"}
 PROMPT_PREFIX = "[Contexto FrostBase"
+SCOPE_PREFIX = "[Alcance obligatorio]"
 PROMPT_MARKER = "\n\nPregunta del administrador: "
 
 
@@ -32,7 +33,7 @@ def _message_text(item: dict) -> str:
     text = str(item.get("text") or "")
     if (
         str(item.get("role")) == "user"
-        and text.startswith(PROMPT_PREFIX)
+        and (text.startswith(PROMPT_PREFIX) or text.startswith(SCOPE_PREFIX))
         and PROMPT_MARKER in text
     ):
         return text.rsplit(PROMPT_MARKER, 1)[-1]

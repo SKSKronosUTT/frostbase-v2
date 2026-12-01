@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models.admin import Admin
 from app.models.ai import AiConversation
-from app.services.ai_agent import breaker
+from app.services.ai_agent import breaker, scope
 from app.services.ai_agent.client import (
     AgentDisabledError,
     AgentProtocolError,
@@ -42,11 +42,13 @@ _BREAKER_ERRORS = (
 
 @dataclass
 class ChatReply:
-    conversation_id: uuid.UUID
+    conversation_id: uuid.UUID | None
     reply: str
     latency_ms: int
     recovered: bool = False
     truncated: bool = False
+    source: str = "agent"
+    guard_reason: str | None = None
 
 
 def _last_seq(messages: list[dict]) -> int:
@@ -127,6 +129,19 @@ def chat(
         raise AgentValidationError(
             f"El mensaje supera {settings.ai_agent_max_message_chars} caracteres"
         )
+
+    # Defensa en profundidad: los casos evidentes de conocimiento general no
+    # llegan al ESP32, no consumen cuota y no esperan el lock del agente.
+    if settings.ai_agent_scope_guard_enabled:
+        decision = scope.classify_message(normalized)
+        if decision.blocked:
+            return ChatReply(
+                conversation_id=None,
+                reply=scope.REFUSAL_TEXT,
+                latency_ms=0,
+                source="guard",
+                guard_reason=decision.reason,
+            )
 
     # Si el agente está caído, no se descuenta cuota ni se espera el lock.
     breaker.ensure_closed()

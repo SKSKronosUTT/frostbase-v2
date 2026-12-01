@@ -287,6 +287,79 @@ def test_status_is_cached(client, login, ai_settings, monkeypatch):
     assert agent.status_calls == 1
 
 
+def test_scope_guard_blocks_off_topic_without_agent_or_quota(
+    client, login, csrf_headers, ai_settings, monkeypatch
+):
+    agent = FakeAgent()
+    install_agent(monkeypatch, agent.handler)
+    assert login().status_code == 200
+
+    response = client.post(
+        "/api/v1/ai/chat",
+        json={"message": "¿Cuántos países hay en el mundo?"},
+        headers=csrf_headers(),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "guard"
+    assert body["conversation_id"] is None
+    assert "Solo puedo ayudarte con datos de FrostBase" in body["reply"]
+    assert body["latency_ms"] == 0
+    assert agent.status_calls == 0
+    assert agent.sessions == {}
+
+    with SessionLocal() as db:
+        assert db.scalar(select(AiUsage)) is None
+        assert db.scalar(select(AiConversation)) is None
+        audit = db.scalar(select(AiAudit).where(AiAudit.action == "chat"))
+        assert audit is not None
+        assert audit.detail == "scope_blocked:off_topic"
+        assert audit.conversation_id is None
+
+    metrics = client.get("/api/v1/ai/metrics", params={"days": 1})
+    assert metrics.status_code == 200
+    assert metrics.json()["scope_blocked"] == 1
+
+
+def test_scope_guard_allows_frostbase_question(
+    client, login, csrf_headers, ai_settings, monkeypatch
+):
+    agent = FakeAgent()
+    install_agent(monkeypatch, agent.handler)
+    assert login().status_code == 200
+
+    response = client.post(
+        "/api/v1/ai/chat",
+        json={"message": "¿Cuántas alertas hay?"},
+        headers=csrf_headers(),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "agent"
+    assert body["conversation_id"] is not None
+
+    with SessionLocal() as db:
+        assert db.scalar(select(AiUsage)).count == 1
+
+
+def test_scope_guard_can_be_disabled(
+    client, login, csrf_headers, ai_settings, monkeypatch
+):
+    monkeypatch.setattr(settings, "ai_agent_scope_guard_enabled", False)
+    agent = FakeAgent()
+    install_agent(monkeypatch, agent.handler)
+    assert login().status_code == 200
+
+    response = client.post(
+        "/api/v1/ai/chat",
+        json={"message": "¿Cuántos países hay en el mundo?"},
+        headers=csrf_headers(),
+    )
+    assert response.status_code == 200
+    assert response.json()["source"] == "agent"
+    assert response.json()["conversation_id"] is not None
+
+
 def test_close_conversation(client, login, csrf_headers, ai_settings, monkeypatch):
     install_agent(monkeypatch, FakeAgent().handler)
     assert login().status_code == 200
@@ -334,6 +407,8 @@ def test_context_contains_operational_data_without_pii(create_truck, create_devi
         db.commit()
         context = build_context(db)
 
+    assert "Alcance obligatorio" in context
+    assert "Solo responde sobre FrostBase" in context
     assert "CTX-001" in context
     assert "fuera de rango" in context
     assert "1 alertas activas" in context

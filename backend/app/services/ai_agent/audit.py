@@ -91,6 +91,17 @@ def metrics(db: Session, *, days: int = 7) -> dict:
     def _rounded(value) -> int | None:
         return int(round(float(value))) if value is not None else None
 
+    scope_blocked = int(
+        db.scalar(
+            select(func.count(AiAudit.id)).where(
+                AiAudit.created_at >= since,
+                AiAudit.action == "chat",
+                AiAudit.detail.like("scope\\_blocked%", escape="\\"),
+            )
+        )
+        or 0
+    )
+
     return {
         "days": days,
         "generated_at": utcnow(),
@@ -103,6 +114,7 @@ def metrics(db: Session, *, days: int = 7) -> dict:
         ),
         "latency_p50_ms": _rounded(latency[2]),
         "latency_p95_ms": _rounded(latency[3]),
+        "scope_blocked": scope_blocked,
     }
 
 

@@ -82,6 +82,10 @@ class Settings(BaseSettings):
     ai_agent_max_conversations: int = 5
     ai_agent_rate_limit: int = 6
     ai_agent_daily_limit: int = 100
+    # Guardia determinista: bloquea preguntas evidentes fuera de FrostBase
+    # antes de llamar al agente. El prompt y el contexto siguen siendo la
+    # primera capa; esto evita fugas y no consume cuota.
+    ai_agent_scope_guard_enabled: bool = True
     ai_agent_status_cache_seconds: int = 15
     # Sonda de ``boot_id`` por consulta: detecta reinicios del ESP32 y rota la
     # sesión antes de fallar. Corta para no añadir latencia perceptible.

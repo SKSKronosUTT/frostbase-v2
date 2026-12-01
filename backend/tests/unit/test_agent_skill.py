@@ -5,7 +5,7 @@ import zipfile
 
 import pytest
 
-from scripts.agent_prompt import build_skill_prompt
+from scripts.agent_prompt import build_prompt, build_skill_prompt
 from scripts.build_agent_skill import SOURCE, build_package
 
 
@@ -16,6 +16,21 @@ def test_skill_prompt_has_no_secret_or_backend_url():
     assert "Authorization" not in prompt
     assert "http://" not in prompt
     assert "token" in prompt.lower()  # solo la regla de no mostrarlo
+
+
+def test_prompts_include_strict_scope_rules():
+    skill = build_skill_prompt()
+    assert "ALCANCE (obligatorio)" in skill
+    assert "¿Cuántos países hay en el mundo?" in skill
+    assert "No des la respuesta general" in skill
+
+    full = build_prompt(
+        backend_url="http://127.0.0.1:8050",
+        token="secret-test-token",
+    )
+    assert "ALCANCE (obligatorio)" in full
+    assert "¿Cuántos países hay en el mundo?" in full
+    assert "No des la respuesta general" in full
 
 
 def test_skill_frontmatter_matches_esp_claw_spec():
