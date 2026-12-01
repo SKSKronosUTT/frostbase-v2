@@ -302,6 +302,7 @@ class ColdChainExportQuery(ReportRangeQuery):
     group_by: ColdChainGroupBy = "day"
     include_empty: bool = False
     format: ExportFormat = "csv"
+    excel: bool = False
 
 
 class AlertsQuery(ReportPreviewQuery):
@@ -313,6 +314,7 @@ class AlertsExportQuery(ReportRangeQuery):
     group_by: AlertsGroupBy = "day"
     alert_type: AlertType | None = None
     format: ExportFormat = "csv"
+    excel: bool = False
 
 
 class TripsQuery(ReportPreviewQuery):
@@ -324,6 +326,7 @@ class TripsExportQuery(ReportRangeQuery):
     group_by: TripsGroupBy = "day"
     driver_id: int | None = Field(default=None, ge=1)
     format: ExportFormat = "csv"
+    excel: bool = False
 
 
 class IngestionQuery(ReportPreviewQuery):
@@ -341,8 +344,10 @@ class IngestionExportQuery(ReportRangeQuery):
     sampling_interval_seconds: int | None = Field(default=None, ge=1, le=3600)
     include_empty: bool = False
     format: ExportFormat = "csv"
+    excel: bool = False
 
 
 class ReadingsExportQuery(ReportRangeQuery):
     device_id: int | None = Field(default=None, ge=1)
     format: ExportFormat = "csv"
+    excel: bool = False

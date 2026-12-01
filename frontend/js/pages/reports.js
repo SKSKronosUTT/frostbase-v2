@@ -535,7 +535,10 @@ function buildParams({ forExport = false } = {}) {
   if (state.report === "alerts" && state.alertType) {
     params.set("alert_type", state.alertType);
   }
-  if (forExport) params.set("format", "csv");
+  if (forExport) {
+    params.set("format", "csv");
+    params.set("excel", "true");
+  }
   return params;
 }
 
@@ -544,6 +547,7 @@ function readingsParams() {
     date_from: state.from,
     date_to: state.to,
     format: "csv",
+    excel: "true",
   });
   if (state.truckId) params.set("truck_id", state.truckId);
   return params;

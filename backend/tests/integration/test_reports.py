@@ -428,8 +428,22 @@ def test_csv_exports(admin_session, create_truck, create_device):
     assert response.headers["x-report-rows"] == "1"
     text = response.content.decode("utf-8")
     assert text.startswith("\ufeff")
-    assert "periodo;camion_id;placa" in text
+    assert "periodo,camion_id,placa" in text
     assert "REP-CSV" in text
+
+    excel = admin_session.get(
+        "/api/v1/reports/cold-chain/export",
+        params={
+            "date_from": today,
+            "date_to": today,
+            "group_by": "truck",
+            "excel": "true",
+        },
+    )
+    assert excel.status_code == 200
+    excel_text = excel.content.decode("utf-8")
+    assert excel_text.startswith("\ufeffsep=,\r\n")
+    assert "periodo,camion_id,placa" in excel_text
 
     raw = admin_session.get(
         "/api/v1/reports/readings/export",
@@ -438,7 +452,7 @@ def test_csv_exports(admin_session, create_truck, create_device):
     assert raw.status_code == 200
     raw_text = raw.content.decode("utf-8")
     assert raw_text.startswith("\ufeff")
-    assert "recibido_en;leido_en;camion_id;placa;dispositivo" in raw_text
+    assert "recibido_en,leido_en,camion_id,placa,dispositivo" in raw_text
     assert "ESP32-REP-CSV" in raw_text
 
     too_wide = admin_session.get(

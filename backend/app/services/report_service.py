@@ -1117,10 +1117,17 @@ def _csv_cell(value: Any) -> str:
 
 
 def _csv_stream(
-    header: Iterable[str], rows: Iterable[Iterable[Any]]
+    header: Iterable[str],
+    rows: Iterable[Iterable[Any]],
+    *,
+    excel: bool = False,
 ) -> Iterator[bytes]:
     buffer = io.StringIO()
-    writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
+    writer = csv.writer(buffer, delimiter=",", lineterminator="\r\n")
+    if excel:
+        # Directiva que Excel interpreta para separar columnas aunque la
+        # configuración regional use otro delimitador de lista.
+        buffer.write("sep=,\r\n")
     writer.writerow(list(header))
     yield ("\ufeff" + buffer.getvalue()).encode("utf-8")
     buffer.seek(0)
@@ -1138,6 +1145,7 @@ def _csv_response(
     rows: Iterable[Iterable[Any]],
     *,
     row_count: int,
+    excel: bool = False,
 ) -> StreamingResponse:
     headers = {
         "Content-Disposition": f'attachment; filename="{filename}"',
@@ -1145,7 +1153,7 @@ def _csv_response(
         "X-Report-Rows": str(row_count),
     }
     return StreamingResponse(
-        _csv_stream(header, rows),
+        _csv_stream(header, rows, excel=excel),
         media_type="text/csv; charset=utf-8",
         headers=headers,
     )
@@ -1276,6 +1284,7 @@ def cold_chain_csv(db: Session, query: Any) -> StreamingResponse:
             for row in rows
         ),
         row_count=len(rows),
+        excel=query.excel,
     )
 
 
@@ -1302,6 +1311,7 @@ def alerts_csv(db: Session, query: Any) -> StreamingResponse:
             for row in rows
         ),
         row_count=len(rows),
+        excel=query.excel,
     )
 
 
@@ -1332,6 +1342,7 @@ def trips_csv(db: Session, query: Any) -> StreamingResponse:
             for row in rows
         ),
         row_count=len(rows),
+        excel=query.excel,
     )
 
 
@@ -1360,6 +1371,7 @@ def ingestion_csv(db: Session, query: Any) -> StreamingResponse:
             for row in rows
         ),
         row_count=len(rows),
+        excel=query.excel,
     )
 
 
@@ -1408,4 +1420,5 @@ def readings_csv(db: Session, query: Any) -> StreamingResponse:
         READINGS_CSV_HEADER,
         rows(),
         row_count=count,
+        excel=query.excel,
     )
