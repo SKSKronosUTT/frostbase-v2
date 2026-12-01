@@ -710,11 +710,19 @@ async function sendMessage(text) {
       signal: controller.signal,
     });
     if (state.chatCancelled) return;
-    rememberConversation(response.conversation_id);
-    appendMessage("assistant", response.reply || "(sin contenido)");
-    showHistoryAlert("");
-    refreshUsage();
-    refreshConversations();
+    const guarded = response.source === "guard";
+    // Un rechazo de alcance no crea conversación ni debe borrar la activa.
+    if (response.conversation_id) {
+      rememberConversation(response.conversation_id);
+    }
+    appendMessage("assistant", response.reply || "(sin contenido)", {
+      label: guarded ? "Fuera de alcance" : undefined,
+    });
+    if (!guarded) {
+      showHistoryAlert("");
+      refreshUsage();
+      refreshConversations();
+    }
   } catch (error) {
     if (error?.cancelled) {
       if (state.chatCancelled) {
