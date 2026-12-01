@@ -183,9 +183,7 @@ def _normalize(text: str) -> str:
 
 
 def _has_term(normalized: str, terms: frozenset[str]) -> bool:
-    return any(
-        re.search(rf"\b{re.escape(term)}\b", normalized) for term in terms
-    )
+    return any(re.search(rf"\b{re.escape(term)}\b", normalized) for term in terms)
 
 
 def _matches(patterns: tuple[re.Pattern[str], ...], normalized: str) -> bool:
