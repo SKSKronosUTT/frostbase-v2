@@ -36,6 +36,10 @@ services:
         value: "true"
       - key: COOKIE_SAMESITE
         value: lax
+      - key: APP_INTERNAL_PORT
+        value: "10000"
+      - key: CORS_ORIGINS
+        value: https://frostbase.onrender.com
       - key: AUTO_CREATE_TABLES
         value: "false"
       - key: SEED_DEMO_DATA
@@ -59,7 +63,31 @@ services:
         value: "5"
       - key: DB_POOL_TIMEOUT
         value: "10"
+      # Agente de IA en modo directo (sin ESP32). El backend llama a DeepSeek.
+      # La API key se captura en el panel de Render con sync: false.
       - key: AI_AGENT_ENABLED
-        value: "false"
+        value: "true"
+      - key: AI_AGENT_MODE
+        value: direct
+      - key: AI_DIRECT_BASE_URL
+        value: https://api.deepseek.com
+      - key: AI_DIRECT_API_KEY
+        sync: false
+      - key: AI_DIRECT_MODEL
+        value: deepseek-chat
+      - key: AI_DIRECT_TIMEOUT_SECONDS
+        value: "60"
+      - key: AI_DIRECT_MAX_TOKENS
+        value: "800"
+      - key: AI_DIRECT_TOOLS_ENABLED
+        value: "true"
+      - key: AI_DIRECT_MAX_HISTORY_MESSAGES
+        value: "10"
+      - key: AI_DIRECT_MAX_HISTORY_CHARS
+        value: "8000"
+      - key: AI_AGENT_SCOPE_GUARD_ENABLED
+        value: "true"
+      - key: AI_AGENT_DAILY_LIMIT
+        value: "30"
       - key: LOG_LEVEL
         value: INFO

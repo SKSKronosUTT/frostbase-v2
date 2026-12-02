@@ -287,6 +287,13 @@ dispositivo. Detalles técnicos en `docs/AI-AGENT.md` (incluye los endpoints
 frescos). El uso se audita sin guardar el texto del chat y se resume en
 `GET /api/v1/ai/metrics`.
 
+`AI_AGENT_MODE` permite dos despliegues con el mismo código:
+
+- `esp32` (local): usa ESP-Claw y su historial de sesiones.
+- `direct` (Render/cloud): el backend llama a un LLM OpenAI-compatible sin
+  ESP32 y usa un historial ligero enviado por el navegador. Guía:
+  [`docs/ai/MODO-DIRECTO.md`](docs/ai/MODO-DIRECTO.md).
+
 > **MVP cerrado sin streaming.** La UI muestra tiempo, fase y cancelación
 > local; el WebSocket del ESP32 no emite deltas de texto. Alcance, checklist y
 > notas: [`docs/ai/MVP-CIERRE.md`](docs/ai/MVP-CIERRE.md),
@@ -637,6 +644,11 @@ en **[docs/ops/DEPLOY-RENDER.md](docs/ops/DEPLOY-RENDER.md)**. El archivo
 `render.yaml` ya contiene la configuración recomendada para el Blueprint de
 Render. Para el plan gratuito se activa el watcher dentro del proceso web y se
 limita el pool de conexiones a Supabase.
+
+Incluye el **agente de IA en modo directo**: el backend llama a DeepSeek u otro
+proveedor compatible con OpenAI, sin necesitar el ESP32 de la LAN. Solo debes
+configurar `AI_DIRECT_API_KEY` en Render (nunca en el repositorio). Detalles en
+[docs/ai/MODO-DIRECTO.md](docs/ai/MODO-DIRECTO.md).
 
 ---
 

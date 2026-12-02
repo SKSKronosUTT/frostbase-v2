@@ -86,6 +86,8 @@ contraseña del primer administrador (se pedirá cambiarla al entrar).
 3. Render detecta `render.yaml`. Completa los valores `sync: false`:
    - `DATABASE_URL`: la cadena del paso 1.
    - `SECRET_KEY`, `DEVICE_KEY_PEPPER`, `ADMIN_PASSWORD`: los del paso 2.
+   - `AI_DIRECT_API_KEY`: la API key de DeepSeek (solo si vas a usar el agente
+     de IA; no la subas a GitHub).
 4. Elige el plan **Free** y confirma. Render construye la imagen Docker
    (frontend incluido) y ejecuta las migraciones de Alembic al arrancar.
 5. Espera a que el estado sea **Live**. La URL será algo como
@@ -120,6 +122,8 @@ Y define estas variables en **Environment**:
 | `ADMIN_PASSWORD` | Contraseña de 12+ caracteres |
 | `COOKIE_SECURE` | `true` |
 | `COOKIE_SAMESITE` | `lax` |
+| `APP_INTERNAL_PORT` | `10000` (Render inyecta `PORT`; este es solo respaldo) |
+| `CORS_ORIGINS` | `https://frostbase.onrender.com` (ajusta a tu URL real) |
 | `AUTO_CREATE_TABLES` | `false` |
 | `SEED_DEMO_DATA` | `false` |
 | `WEB_CONCURRENCY` | `1` |
@@ -135,6 +139,31 @@ Si usas un dominio propio, agrégalo a `ALLOWED_HOSTS`. Si el panel se sirviera
 desde otro dominio distinto al de la API, agrega ese origen a `CORS_ORIGINS`;
 con el mismo dominio no es necesario.
 
+### Agente de IA en modo directo
+
+Render no puede alcanzar el ESP32 de la LAN, así que el backend llama
+directamente a un proveedor compatible con OpenAI. `render.yaml` ya incluye
+estas variables; si configuras el servicio a mano, agrégalas:
+
+| Variable | Valor |
+|---|---|
+| `AI_AGENT_ENABLED` | `true` |
+| `AI_AGENT_MODE` | `direct` |
+| `AI_DIRECT_BASE_URL` | `https://api.deepseek.com` |
+| `AI_DIRECT_API_KEY` | Tu API key de DeepSeek (**solo en Render**) |
+| `AI_DIRECT_MODEL` | `deepseek-chat` |
+| `AI_DIRECT_TIMEOUT_SECONDS` | `60` |
+| `AI_DIRECT_MAX_TOKENS` | `800` |
+| `AI_DIRECT_TOOLS_ENABLED` | `true` |
+| `AI_DIRECT_MAX_HISTORY_MESSAGES` | `10` |
+| `AI_DIRECT_MAX_HISTORY_CHARS` | `8000` |
+| `AI_AGENT_SCOPE_GUARD_ENABLED` | `true` |
+| `AI_AGENT_DAILY_LIMIT` | `30` |
+
+En modo directo **no configures `AI_AGENT_URL`** ni `AI_AGENT_TOKEN`: el
+navegador no recibe la API key, todo pasa por el backend. La guía específica
+del agente está en [docs/ai/MODO-DIRECTO.md](../ai/MODO-DIRECTO.md).
+
 ### ¿Por qué estas variables?
 
 - `WEB_CONCURRENCY=1`: el plan gratuito tiene 512 MB de RAM. Un solo worker
@@ -145,6 +174,10 @@ con el mismo dominio no es necesario.
 - `FORWARDED_ALLOW_IPS=*`: Render termina TLS y reenvía el tráfico; sin esto la
   app vería la IP del proxy en lugar de la del visitante.
 - `DB_POOL_*=5`: evita agotar las conexiones del plan gratuito de Supabase.
+- `AI_AGENT_MODE=direct`: el backend habla con DeepSeek por HTTPS; no hay que
+  exponer el ESP32 ni abrir túneles. La API key nunca llega al navegador.
+- `AI_AGENT_DAILY_LIMIT=30`: limita el consumo de la API del proveedor durante
+  las demos.
 
 ---
 
@@ -172,6 +205,32 @@ El arranque crea camiones, conductores, rutas y las claves de los dispositivos
 demo, que aparecen en los **Logs** de Render con la marca
 `DEMO DEVICE KEY`. Después puedes volver a `ENVIRONMENT=production` y
 `SEED_DEMO_DATA=false`; los datos ya creados se conservan.
+
+### Verificar el agente de IA
+
+Con sesión de administrador, consulta:
+
+```text
+GET https://TU-SERVICIO.onrender.com/api/v1/ai/status
+```
+
+Debe devolver algo como:
+
+```json
+{
+  "enabled": true,
+  "online": true,
+  "mode": "direct",
+  "provider": "direct",
+  "model": "deepseek-chat",
+  "history_enabled": false,
+  "tools_enabled": true
+}
+```
+
+Si `enabled` es `true` pero `online` es `false`, revisa `AI_DIRECT_API_KEY`,
+`AI_DIRECT_BASE_URL` y los logs de Render. Un `401` del proveedor suele indicar
+una API key inválida o sin saldo.
 
 ---
 
@@ -228,6 +287,9 @@ Deberías ver las lecturas en el panel y el mapa en vivo.
 | Primera carga muy lenta | La instancia gratuita estaba dormida | Es normal; espera ~50 s. |
 | Supabase “paused” | Proyecto sin actividad por 7 días | Restáuralo desde el panel de Supabase. |
 | El despliegue falla al arrancar | Falta una variable obligatoria | Revisa los logs: la app indica qué falta. |
+| El agente de IA no responde o `online: false` | Falta `AI_DIRECT_API_KEY`, es inválida o no hay saldo | Configura la key en Render y revisa los logs. |
+| El chat sigue en modo ESP32 | `AI_AGENT_MODE` no se aplicó | Verifica que sea `direct` y redespliega el servicio. |
+| Render compila una rama equivocada | Branch del servicio mal configurada | Usa `deploy/render-supabase`, que incluye `render.yaml` y el modo directo. |
 
 ---
 

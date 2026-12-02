@@ -191,13 +191,19 @@
             </form>
             <p class="ai-privacy">
               <i class="fa-solid fa-circle-info"></i>
-              Las consultas se procesan en un modelo externo (DeepSeek) a través del
-              agente local. El historial se lee del agente: FrostBase no guarda el
-              texto.
+              <span id="aiPrivacyText">
+                Las consultas se procesan en un modelo externo (DeepSeek) a través del
+                agente local. El historial se lee del agente: FrostBase no guarda el
+                texto.
+              </span>
             </p>
           </section>
 
-          <aside class="card ai-history" aria-label="Conversaciones recientes">
+          <aside
+            class="card ai-history"
+            id="aiHistoryPanel"
+            aria-label="Conversaciones recientes"
+          >
             <div class="ai-history__head">
               <div>
                 <span class="ai-usage__label">Memoria del agente</span>

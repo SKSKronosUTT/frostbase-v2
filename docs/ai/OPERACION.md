@@ -375,3 +375,66 @@ Procedimiento ante dudas:
 
 Prueba mínima: «¿Cuántos países hay en el mundo?» debe rechazarse; «¿Cuántas
 alertas hay?» debe responder con datos.
+
+## 19. Modo directo para Render
+
+Render no puede alcanzar la LAN del ESP32. Para ese despliegue usa un proveedor
+LLM directo desde el backend:
+
+```env
+AI_AGENT_ENABLED=true
+AI_AGENT_MODE=direct
+
+AI_DIRECT_BASE_URL=https://api.deepseek.com
+AI_DIRECT_API_KEY=<api-key>
+AI_DIRECT_MODEL=deepseek-chat
+AI_DIRECT_TIMEOUT_SECONDS=60
+AI_DIRECT_MAX_TOKENS=800
+AI_DIRECT_TOOLS_ENABLED=true
+```
+
+No configures `AI_AGENT_URL` en Render. Tampoco necesitas el token RO si las
+herramientas consultan la base de datos directamente.
+
+Características:
+
+- **Historial ligero**: el navegador envía los últimos 10 mensajes como
+  contexto. No se guarda texto en PostgreSQL/Supabase.
+- El panel de historial se oculta y los endpoints de conversaciones responden
+  vacío/404. Cada consulta es independiente salvo por ese contexto enviado.
+- Las herramientas de solo lectura reutilizan `agent_read` y devuelven datos
+  actuales.
+- La guardia de alcance, la cuota diaria y el rate limit siguen activos.
+- `/ai/status` devuelve `mode="direct"` y el modelo configurado.
+
+Variables de Render recomendadas:
+
+```env
+ENVIRONMENT=production
+WEB_CONCURRENCY=1
+ALLOWED_HOSTS=<servicio>.onrender.com
+CORS_ORIGINS=https://<servicio>.onrender.com
+COOKIE_SECURE=true
+AI_AGENT_DAILY_LIMIT=30
+```
+
+Supabase:
+
+- Usa la cadena **Session Pooler** en el puerto `5432`:
+  ```text
+  postgresql+psycopg://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+  ```
+- No uses el Transaction Pooler `6543` para Alembic.
+- Las migraciones se aplican al arrancar `app`.
+
+Verificación:
+
+1. `GET /api/v1/ai/status` → `mode: direct`, `online: true`.
+2. Chat simple sin ESP32.
+3. Pregunta de alertas → datos reales.
+4. Pregunta general → rechazo.
+5. `GET /api/v1/ai/conversations` → `[]`.
+6. `GET /api/v1/ai/metrics` → `scope_blocked` si hubo rechazos.
+
+El modo directo es para la prueba cloud; el modo `esp32` sigue siendo el de la
+vista local.
