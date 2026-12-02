@@ -21,7 +21,9 @@ así que no hay que desplegar el panel por separado.
 
 1. Entra a <https://supabase.com>, crea un proyecto y guarda la contraseña de
    la base de datos.
-2. Elige una región cercana a Render (por ejemplo `Oregon`).
+2. Elige una región cercana a Render. Si Supabase te muestra `us-east-2`,
+   usa la región **Ohio** de Render (`render.yaml` ya la trae); si usas otra,
+   cambia `region` en `render.yaml`.
 3. Ve a **Project Settings → Database → Connection string** y copia la cadena
    del **Session pooler** (puerto **5432**), no la conexión directa.
    - La conexión directa de Supabase es solo IPv6; Render gratuito no puede
@@ -29,7 +31,18 @@ así que no hay que desplegar el panel por separado.
    - El Session pooler sí es IPv4 y soporta las sentencias preparadas y los
      `advisory locks` que usan Alembic y el watcher.
    - Evita el **Transaction pooler** (puerto 6543): no soporta `advisory locks`.
-4. La cadena se parece a:
+
+   | Tipo | Host de ejemplo | ¿Sirve? |
+   |---|---|---|
+   | Direct connection | `db.TUREF.supabase.co:5432` | ❌ Solo IPv6 |
+   | **Session pooler** | `aws-0-REGION.pooler.supabase.com:5432` | ✅ Recomendada |
+   | Transaction pooler | `aws-0-REGION.pooler.supabase.com:6543` | ❌ Sin advisory locks |
+
+   La diferencia clave: el Session pooler usa el host
+   `*.pooler.supabase.com` y el usuario `postgres.TUREF`; la conexión directa
+   usa `db.TUREF.supabase.co` y el usuario `postgres`.
+
+4. La cadena correcta se parece a:
 
    ```text
    postgresql://postgres.TUREF:PASSWORD@aws-0-us-west-1.pooler.supabase.com:5432/postgres
@@ -77,6 +90,11 @@ contraseña del primer administrador (se pedirá cambiarla al entrar).
    (frontend incluido) y ejecuta las migraciones de Alembic al arrancar.
 5. Espera a que el estado sea **Live**. La URL será algo como
    `https://frostbase.onrender.com`.
+
+> **Nunca escribas la contraseña en `render.yaml` ni la subas a GitHub.** Los
+> valores `sync: false` se guardan solo en Render. Si el servicio ya existe,
+> edítalos en **Dashboard → tu servicio → Environment**, guarda y Render
+> redesplegará solo.
 
 ### Opción B · Servicio manual
 

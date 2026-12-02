@@ -10,7 +10,9 @@ services:
     name: frostbase
     runtime: docker
     plan: free
-    region: oregon
+    # Ohio (us-east-2) para quedar cerca de la base Supabase del proyecto.
+    # Si usas otra región de Supabase, cambia este valor.
+    region: ohio
     dockerfilePath: ./docker/Dockerfile
     dockerContext: .
     healthCheckPath: /health/ready
