@@ -23,6 +23,11 @@ const state = {
   retryTimer: null,
   maxConversations: null,
   sessionTtlHours: null,
+  mode: "esp32",
+  historyEnabled: true,
+  provider: null,
+  model: null,
+  directHistory: [],
 };
 
 const chat = qs("#aiChat");
@@ -40,6 +45,9 @@ const newConversation = qs("#newConversation");
 const notice = qs("#aiNotice");
 const historyNote = qs("#aiHistoryNote");
 const historyAlert = qs("#aiHistoryAlert");
+const historyPanel = qs("#aiHistoryPanel");
+const aiLayout = qs(".ai-layout");
+const privacyText = qs("#aiPrivacyText");
 const usageCount = qs("#aiUsageCount");
 const usageHint = qs("#aiUsageHint");
 const usageBar = qs("#aiUsageBar");
@@ -154,6 +162,11 @@ function conversationMeta(conversation) {
 
 function renderHistoryNote() {
   if (!historyNote) return;
+  if (!state.historyEnabled) {
+    historyNote.textContent =
+      "Modo directo: el historial no se guarda en el servidor; se envían los últimos mensajes como contexto.";
+    return;
+  }
   const max = state.maxConversations;
   const ttl = state.sessionTtlHours;
   const parts = [];
@@ -315,6 +328,7 @@ async function loadTruckOptions() {
 }
 
 async function refreshConversations() {
+  if (!state.historyEnabled) return;
   try {
     const items = await api.get("/ai/conversations?limit=20");
     state.conversations = Array.isArray(items) ? items : [];
@@ -326,6 +340,7 @@ async function refreshConversations() {
 
 function clearChatView() {
   rememberConversation(null);
+  state.directHistory = [];
   chat.querySelectorAll(".ai-message").forEach((node) => node.remove());
   empty.hidden = false;
   input.value = "";
@@ -346,7 +361,7 @@ async function discardUnavailableConversation(id) {
 }
 
 async function loadConversation(id) {
-  if (!id) return;
+  if (!id || !state.historyEnabled) return;
   if (state.busy) {
     showNotice("Espera a que termine la consulta para abrir otra conversación.");
     return;
@@ -449,6 +464,7 @@ function storedConversationId() {
 }
 
 async function restoreConversation() {
+  if (!state.historyEnabled) return;
   const id = storedConversationId();
   if (!id) return;
   await loadConversation(id);
@@ -517,8 +533,9 @@ function setBusy(busy, { label = null, cancellable = false } = {}) {
 
 function cancelChat() {
   if (!state.busy || !state.chatController) return;
+  const target = state.mode === "direct" ? "el proveedor" : "el agente";
   const confirmed = window.confirm(
-    "La consulta ya consume cuota y puede completarse en el agente aunque canceles. ¿Cancelar la espera?"
+    `La consulta ya consume cuota y puede completarse en ${target} aunque canceles. ¿Cancelar la espera?`
   );
   if (!confirmed) return;
   state.chatCancelled = true;
@@ -534,28 +551,56 @@ function updateCounter() {
 function setStatus({
   enabled,
   online,
+  mode,
+  provider,
+  model,
+  history_enabled: historyEnabled,
   max_conversations: maxConversations,
   session_ttl_hours: ttlHours,
 }) {
+  const nextMode = mode || state.mode;
+  const modeChanged = nextMode !== state.mode;
   state.enabled = enabled;
   state.online = online;
+  state.mode = nextMode;
+  if (provider !== undefined) state.provider = provider;
+  if (model !== undefined) state.model = model;
+  state.historyEnabled =
+    typeof historyEnabled === "boolean" ? historyEnabled : state.mode !== "direct";
+  if (modeChanged && state.mode === "direct") {
+    rememberConversation(null);
+    state.conversations = [];
+    state.directHistory = [];
+  }
   if (Number.isFinite(maxConversations)) {
     state.maxConversations = maxConversations;
   }
   if (Number.isFinite(ttlHours)) {
     state.sessionTtlHours = ttlHours;
   }
+  if (historyPanel) historyPanel.hidden = !state.historyEnabled;
+  if (aiLayout) {
+    aiLayout.classList.toggle("ai-layout--single", !state.historyEnabled);
+  }
+  if (privacyText) {
+    privacyText.textContent =
+      state.mode === "direct"
+        ? "Modo directo: las consultas se procesan en un proveedor externo. Los últimos mensajes se envían como contexto y no se guardan en FrostBase."
+        : "Las consultas se procesan en un modelo externo (DeepSeek) a través del agente local. El historial se lee del agente: FrostBase no guarda el texto.";
+  }
   renderHistoryNote();
   statusChip.classList.remove("ai-status--checking");
   if (!enabled) {
     statusChip.classList.add("ai-status--offline");
+    statusChip.classList.remove("ai-status--online");
     statusText.textContent = "Asistente deshabilitado";
     return;
   }
   if (online) {
     statusChip.classList.add("ai-status--online");
     statusChip.classList.remove("ai-status--offline");
-    statusText.textContent = "Agente en línea";
+    statusText.textContent =
+      state.mode === "direct" ? "Agente directo" : "Agente en línea";
   } else {
     statusChip.classList.add("ai-status--offline");
     statusChip.classList.remove("ai-status--online");
@@ -632,6 +677,11 @@ function renderMetrics(metrics) {
 }
 
 function renderPull(status) {
+  if (status.mode === "direct") {
+    usagePull.textContent = "Modo directo";
+    usageBoot.textContent = status.model || status.provider || "LLM";
+    return;
+  }
   usagePull.textContent = formatRelative(status.last_agent_read_at);
   if (!status.enabled) {
     usageBoot.textContent = "Asistente deshabilitado";
@@ -672,7 +722,9 @@ function errorMessage(error) {
     return "El agente está atendiendo otra consulta. Espera unos segundos e intenta de nuevo.";
   }
   if (error?.status === 503) {
-    return "El agente no está disponible en este momento. Revisa la conexión con el ESP32.";
+    return state.mode === "direct"
+      ? "El proveedor del asistente no está disponible en este momento."
+      : "El agente no está disponible en este momento. Revisa la conexión con el ESP32.";
   }
   if (error?.status === 504) {
     return "El agente tardó demasiado en responder. Intenta de nuevo.";
@@ -703,7 +755,13 @@ async function sendMessage(text) {
 
   try {
     const payload = { message };
-    if (state.conversationId) payload.conversation_id = state.conversationId;
+    if (state.mode === "direct") {
+      if (state.directHistory.length) {
+        payload.history = state.directHistory.slice(-10);
+      }
+    } else if (state.conversationId) {
+      payload.conversation_id = state.conversationId;
+    }
     // El agente puede tardar hasta AI_AGENT_TIMEOUT_SECONDS (90 s).
     const response = await api.post("/ai/chat", payload, {
       timeout: 95000,
@@ -715,20 +773,30 @@ async function sendMessage(text) {
     if (response.conversation_id) {
       rememberConversation(response.conversation_id);
     }
-    appendMessage("assistant", response.reply || "(sin contenido)", {
+    const reply = response.reply || "(sin contenido)";
+    appendMessage("assistant", reply, {
       label: guarded ? "Fuera de alcance" : undefined,
     });
     if (!guarded) {
-      showHistoryAlert("");
+      if (state.mode === "direct") {
+        state.directHistory.push(
+          { role: "user", content: message },
+          { role: "assistant", content: reply }
+        );
+        state.directHistory = state.directHistory.slice(-20);
+      } else {
+        showHistoryAlert("");
+        refreshConversations();
+      }
       refreshUsage();
-      refreshConversations();
     }
   } catch (error) {
     if (error?.cancelled) {
       if (state.chatCancelled) {
+        const target = state.mode === "direct" ? "el proveedor" : "el agente";
         appendMessage(
           "assistant",
-          "Espera cancelada localmente. La consulta puede completarse en el agente y la cuota ya se consumió. Si el agente sigue ocupado, espera unos segundos.",
+          `Espera cancelada localmente. La consulta puede completarse en ${target} y la cuota ya se consumió. Si el servicio sigue ocupado, espera unos segundos.`,
           { label: "Sistema" }
         );
       }
@@ -791,7 +859,9 @@ function startNewConversation() {
   // historial hasta que el administrador use el botón de eliminar.
   state.renamingId = null;
   clearChatView();
-  refreshConversations();
+  if (state.historyEnabled) {
+    refreshConversations();
+  }
   input.focus();
 }
 
@@ -850,20 +920,22 @@ async function init() {
   await initProtectedPage();
   updateCounter();
   input.focus();
+  await refreshStatus();
   await Promise.all([
-    refreshStatus(),
     refreshUsage(),
-    refreshConversations(),
+    state.historyEnabled ? refreshConversations() : Promise.resolve(),
     loadTruckOptions(),
   ]);
-  await restoreConversation();
+  if (state.historyEnabled) {
+    await restoreConversation();
+  }
   setupPolling(() => {
     refreshStatus();
     refreshUsage();
     // Mantiene fechas relativas y caducidad al día sin interrumpir un
     // renombrado, una consulta activa ni la navegación por teclado.
     const historyFocused = conversationList.contains(document.activeElement);
-    if (!state.renamingId && !state.busy && !historyFocused) {
+    if (state.historyEnabled && !state.renamingId && !state.busy && !historyFocused) {
       refreshConversations();
     }
   }, 30000);

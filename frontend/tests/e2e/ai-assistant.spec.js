@@ -8,8 +8,27 @@ const STATUS_ONLINE = {
   wifi_connected: true,
   last_ok_at: "2026-11-23T08:00:00Z",
   last_agent_read_at: "2026-11-23T08:05:00Z",
+  mode: "esp32",
+  provider: "esp32",
+  model: null,
+  history_enabled: true,
+  tools_enabled: false,
   max_conversations: 5,
   session_ttl_hours: 12,
+};
+
+const STATUS_DIRECT = {
+  ...STATUS_ONLINE,
+  boot_id: null,
+  wifi_connected: null,
+  last_agent_read_at: null,
+  mode: "direct",
+  provider: "direct",
+  model: "deepseek-chat",
+  history_enabled: false,
+  tools_enabled: true,
+  max_conversations: 0,
+  session_ttl_hours: 0,
 };
 
 const USAGE_OK = {
@@ -151,6 +170,7 @@ async function mockAgent(
     messages,
   };
   const deletedIds = [];
+  const chatRequests = [];
 
   await page.route(/\/api\/v1\/ai\/conversations(\?.*)?$/, (route) => {
     if (route.request().method() !== "GET") return route.fallback();
@@ -227,6 +247,7 @@ async function mockAgent(
 
   await page.route("**/api/v1/ai/chat", async (route) => {
     try {
+      chatRequests.push(route.request().postDataJSON());
       if (chat?.delayMs) {
         await new Promise((resolve) => setTimeout(resolve, chat.delayMs));
       }
@@ -250,6 +271,18 @@ async function mockAgent(
           }),
         });
       }
+      if (chat?.direct) {
+        return await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            conversation_id: null,
+            reply: chat.direct,
+            source: "direct",
+            latency_ms: 1200,
+          }),
+        });
+      }
       return await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -266,7 +299,7 @@ async function mockAgent(
     }
   });
 
-  return { deletedIds, historyState };
+  return { deletedIds, historyState, chatRequests };
 }
 
 test("asistente: estado en línea y respuesta a una sugerencia", async ({ page }) => {
@@ -459,6 +492,38 @@ test("alcance: rechaza una pregunta general sin borrar la conversación", async 
 
   await page.reload();
   await expect(page.getByText("¿Cuántas alertas hay?")).toBeVisible();
+});
+
+test("modo directo: oculta historial y envía contexto ligero", async ({ page }) => {
+  const { chatRequests } = await mockAgent(page, {
+    status: STATUS_DIRECT,
+    chat: { direct: "Respuesta directa del proveedor." },
+  });
+  await page.goto("/ai.html");
+
+  await expect(page.getByText("Agente directo")).toBeVisible();
+  await expect(page.locator("#aiHistoryPanel")).toBeHidden();
+  await expect(page.locator("#aiPrivacyText")).toContainText("Modo directo");
+  await expect(page.locator("#aiHistoryNote")).toContainText(
+    "el historial no se guarda en el servidor"
+  );
+
+  await page.locator("#aiMessage").fill("¿Cuántas alertas hay?");
+  await page.locator("#aiSend").click();
+  await expect(page.getByText("Respuesta directa del proveedor.")).toBeVisible();
+
+  expect(chatRequests[0].conversation_id).toBeUndefined();
+  expect(chatRequests[0].history).toBeUndefined();
+
+  await page.locator("#aiMessage").fill("¿Y los viajes?");
+  await page.locator("#aiSend").click();
+  await expect(page.getByText("Respuesta directa del proveedor.")).toHaveCount(2);
+
+  expect(chatRequests[1].conversation_id).toBeUndefined();
+  expect(chatRequests[1].history).toEqual([
+    { role: "user", content: "¿Cuántas alertas hay?" },
+    { role: "assistant", content: "Respuesta directa del proveedor." },
+  ]);
 });
 
 test("respuestas rápidas: estado de camión usa el selector", async ({ page }) => {
