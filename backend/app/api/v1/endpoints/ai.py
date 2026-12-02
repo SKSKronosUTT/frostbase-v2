@@ -47,6 +47,18 @@ _quick_limiter = RateLimit("ai:quick", limit=30, window_seconds=60)
 _history_limiter = RateLimit("ai:history", limit=30, window_seconds=60)
 
 
+def _history_available() -> bool:
+    """El historial del agente solo existe en modo ESP32."""
+    return settings.ai_agent_mode == "esp32"
+
+
+def _history_unavailable() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="El historial no está disponible en modo directo",
+    )
+
+
 def _conversation_out(conversation: AiConversation) -> AiConversationOut:
     """Serializa una conversación e incluye su caducidad calculada."""
     return AiConversationOut(
@@ -95,6 +107,7 @@ def chat(
             admin,
             payload.message,
             conversation_id=payload.conversation_id,
+            history=[item.model_dump() for item in payload.history] or None,
         )
     except (ai_agent.AgentDisabledError, ai_agent.ConversationNotFoundError) as exc:
         _audit(admin.id, "chat", 404, detail="disabled_or_not_found")
@@ -157,6 +170,8 @@ def chat(
         )
 
     details = []
+    if result.source == "direct":
+        details.append("direct")
     if result.recovered:
         details.append("session_recovered")
     if result.truncated:
@@ -256,6 +271,8 @@ def conversations(
     limit: int = Query(default=20, ge=1, le=50),
 ) -> list[AiConversationOut]:
     """Conversaciones activas del administrador, de la más reciente a la antigua."""
+    if not _history_available():
+        return []
     return [
         _conversation_out(conversation)
         for conversation in list_recent(db, admin_id=admin.id, limit=limit)
@@ -275,6 +292,8 @@ def conversation_messages(
     limit: int = Query(default=50, ge=1, le=100),
 ) -> AiConversationMessagesOut:
     """Historial leído del agente (el backend no guarda el texto)."""
+    if not _history_available():
+        raise _history_unavailable()
     _history_limiter.check(request, response, extra=str(admin.id))
     started = time.perf_counter()
     try:
@@ -332,6 +351,8 @@ def rename(
     db: DbSession,
 ) -> AiConversationOut:
     """Renombra la conversación en el agente y guarda la etiqueta local."""
+    if not _history_available():
+        raise _history_unavailable()
     try:
         with ai_agent.build_client() as client:
             conversation = rename_conversation(
@@ -386,6 +407,8 @@ def close(
     admin: CurrentAdmin,
     db: DbSession,
 ) -> AiConversationClosedOut:
+    if not _history_available():
+        raise _history_unavailable()
     try:
         with ai_agent.build_client() as client:
             conversation = close_conversation(

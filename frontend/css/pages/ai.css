@@ -33,6 +33,10 @@
   padding: var(--space-7);
 }
 
+.ai-history[hidden] {
+  display: none;
+}
+
 .ai-history__head {
   display: flex;
   align-items: flex-start;
@@ -645,6 +649,10 @@
 @media (min-width: 1280px) {
   .ai-layout {
     grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .ai-layout--single {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ai-history {

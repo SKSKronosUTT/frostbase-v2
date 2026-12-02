@@ -143,3 +143,22 @@ Límites:
 - Si se detectan falsos positivos, revisar el corpus de pruebas y ajustar las
   listas; como último recurso, `AI_AGENT_SCOPE_GUARD_ENABLED=false` mantiene el
   prompt y el contexto activos.
+
+## 8. Modo directo y API keys
+
+En `AI_AGENT_MODE=direct` el backend llama a un proveedor LLM externo. El
+`AI_DIRECT_API_KEY` es un secreto de servidor:
+
+- Vive solo en variables de entorno del backend; nunca en el frontend, en
+  `localStorage` ni en la base de datos.
+- No se registra en logs ni en auditoría.
+- Se recomienda una clave distinta a la del ESP32 y con límite de gasto.
+- Un `401/403` del proveedor se reporta como error de configuración; no se
+  reintenta con otra clave.
+
+El historial ligero viaja en el cuerpo de cada petición y no se persiste. Aun
+así, el proveedor externo puede retener datos según su política: revisa la
+retención del proveedor elegido antes de usarlo con datos reales.
+
+El modo directo no elimina la guardia de alcance; las preguntas generales se
+siguen rechazando antes de llamar al proveedor.

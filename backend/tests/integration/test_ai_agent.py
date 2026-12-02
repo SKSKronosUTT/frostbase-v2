@@ -14,6 +14,7 @@ from app.core.database import SessionLocal, engine
 from app.models.ai import AiAudit, AiConversation, AiUsage
 from app.models.alert import Alert
 from app.models.reading import Reading
+from app.services.ai_agent import direct
 from app.services.ai_agent.chat import chat as chat_function
 from app.services.ai_agent.client import WebImClient
 from app.services.ai_agent.context import build_context
@@ -105,6 +106,7 @@ def install_agent(monkeypatch, handler) -> None:
 @pytest.fixture
 def ai_settings(monkeypatch):
     monkeypatch.setattr(settings, "ai_agent_enabled", True)
+    monkeypatch.setattr(settings, "ai_agent_mode", "esp32")
     monkeypatch.setattr(settings, "ai_agent_url", "http://127.0.0.1")
     monkeypatch.setattr(settings, "ai_agent_timeout_seconds", 3)
     monkeypatch.setattr(settings, "ai_agent_poll_interval_seconds", 0.02)
@@ -117,6 +119,15 @@ def ai_settings(monkeypatch):
     monkeypatch.setattr(settings, "ai_agent_breaker_seconds", 30)
     reset_status_cache()
     yield
+    reset_status_cache()
+
+
+def configure_direct(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "ai_agent_mode", "direct")
+    monkeypatch.setattr(settings, "ai_direct_base_url", "https://direct.test/v1")
+    monkeypatch.setattr(settings, "ai_direct_api_key", "test-key")
+    monkeypatch.setattr(settings, "ai_direct_model", "test-model")
+    monkeypatch.setattr(settings, "ai_direct_tools_enabled", True)
     reset_status_cache()
 
 
@@ -358,6 +369,225 @@ def test_scope_guard_can_be_disabled(
     assert response.status_code == 200
     assert response.json()["source"] == "agent"
     assert response.json()["conversation_id"] is not None
+
+
+def test_direct_mode_chat_uses_provider_without_esp32(
+    client, login, csrf_headers, ai_settings, monkeypatch
+):
+    configure_direct(monkeypatch)
+    payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/v1/chat/completions"
+        payloads.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "role": "assistant",
+                            "content": "Hay 3 alertas activas.",
+                        }
+                    }
+                ]
+            },
+        )
+
+    transport = httpx.MockTransport(handler)
+    monkeypatch.setattr(
+        direct,
+        "build_direct_client",
+        lambda: httpx.Client(transport=transport),
+    )
+    monkeypatch.setitem(
+        chat_function.__globals__,
+        "build_client",
+        lambda: (_ for _ in ()).throw(AssertionError("ESP32 no debe usarse")),
+    )
+    assert login().status_code == 200
+
+    response = client.post(
+        "/api/v1/ai/chat",
+        json={"message": "¿Cuántas alertas hay?"},
+        headers=csrf_headers(),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "direct"
+    assert body["conversation_id"] is None
+    assert body["reply"] == "Hay 3 alertas activas."
+    assert len(payloads) == 1
+    assert payloads[0]["model"] == "test-model"
+    assert payloads[0]["tools"]
+    assert any(
+        item["role"] == "user" and item["content"] == "¿Cuántas alertas hay?"
+        for item in payloads[0]["messages"]
+    )
+
+    with SessionLocal() as db:
+        assert db.scalar(select(AiUsage)).count == 1
+        assert db.scalar(select(AiConversation)) is None
+        audit = db.scalar(select(AiAudit).where(AiAudit.action == "chat"))
+        assert audit is not None
+        assert "direct" in (audit.detail or "")
+
+
+def test_direct_mode_sends_client_history(
+    client, login, csrf_headers, ai_settings, monkeypatch
+):
+    configure_direct(monkeypatch)
+    payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payloads.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {"message": {"role": "assistant", "content": "Continuamos."}}
+                ]
+            },
+        )
+
+    monkeypatch.setattr(
+        direct,
+        "build_direct_client",
+        lambda: httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    assert login().status_code == 200
+
+    response = client.post(
+        "/api/v1/ai/chat",
+        json={
+            "message": "¿Y el otro?",
+            "history": [
+                {"role": "user", "content": "¿Cuántos camiones hay?"},
+                {"role": "assistant", "content": "Hay 3 camiones."},
+            ],
+        },
+        headers=csrf_headers(),
+    )
+    assert response.status_code == 200
+    messages = payloads[0]["messages"]
+    assert {"role": "user", "content": "¿Cuántos camiones hay?"} in messages
+    assert {"role": "assistant", "content": "Hay 3 camiones."} in messages
+    assert messages[-1] == {"role": "user", "content": "¿Y el otro?"}
+
+
+def test_direct_mode_executes_tools(
+    client, login, csrf_headers, ai_settings, monkeypatch
+):
+    configure_direct(monkeypatch)
+    payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        payloads.append(payload)
+        if len(payloads) == 1:
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {
+                            "message": {
+                                "role": "assistant",
+                                "content": None,
+                                "tool_calls": [
+                                    {
+                                        "id": "call-1",
+                                        "type": "function",
+                                        "function": {
+                                            "name": "fleet_summary",
+                                            "arguments": "{}",
+                                        },
+                                    }
+                                ],
+                            }
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "role": "assistant",
+                            "content": "La flota está sin camiones.",
+                        }
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setattr(
+        direct,
+        "build_direct_client",
+        lambda: httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    assert login().status_code == 200
+
+    response = client.post(
+        "/api/v1/ai/chat",
+        json={"message": "Resumen de flota"},
+        headers=csrf_headers(),
+    )
+    assert response.status_code == 200
+    assert response.json()["reply"] == "La flota está sin camiones."
+    assert len(payloads) == 2
+    assert payloads[1]["messages"][-1]["role"] == "tool"
+
+
+def test_direct_mode_status_and_history_are_exposed(
+    client, login, ai_settings, monkeypatch
+):
+    configure_direct(monkeypatch)
+    assert login().status_code == 200
+
+    status = client.get("/api/v1/ai/status")
+    assert status.status_code == 200
+    body = status.json()
+    assert body["mode"] == "direct"
+    assert body["online"] is True
+    assert body["history_enabled"] is False
+    assert body["model"] == "test-model"
+    assert body["boot_id"] is None
+
+    assert client.get("/api/v1/ai/conversations").json() == []
+    missing = client.get(f"/api/v1/ai/conversations/{uuid.uuid4()}/messages")
+    assert missing.status_code == 404
+
+
+def test_direct_mode_scope_guard_does_not_call_provider(
+    client, login, csrf_headers, ai_settings, monkeypatch
+):
+    configure_direct(monkeypatch)
+    calls: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(500)
+
+    monkeypatch.setattr(
+        direct,
+        "build_direct_client",
+        lambda: httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    assert login().status_code == 200
+
+    response = client.post(
+        "/api/v1/ai/chat",
+        json={"message": "¿Cuántos países hay en el mundo?"},
+        headers=csrf_headers(),
+    )
+    assert response.status_code == 200
+    assert response.json()["source"] == "guard"
+    assert calls == []
+
+    with SessionLocal() as db:
+        assert db.scalar(select(AiUsage)) is None
 
 
 def test_close_conversation(client, login, csrf_headers, ai_settings, monkeypatch):

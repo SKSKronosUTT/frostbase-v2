@@ -31,6 +31,8 @@ la respuesta completa.
 - Alcance estricto: solo responde sobre FrostBase; rechaza conocimiento general
   y jailbreak mediante prompt, contexto y una guardia en backend que no consume
   cuota.
+- Modo directo (`AI_AGENT_MODE=direct`) para Render: LLM externo sin ESP32,
+  herramientas de solo lectura e historial ligero enviado por el navegador.
 
 ## Seguridad
 

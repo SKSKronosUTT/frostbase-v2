@@ -553,6 +553,31 @@ Header obligatorio: Authorization: Bearer <AI_AGENT_READ_TOKEN>
 - **UI**: el rechazo se muestra como «Fuera de alcance» y no borra la
   conversación activa.
 
+**B9 · Modo directo para Render, con historial ligero (2026-12-01)**
+
+- `AI_AGENT_MODE` permite elegir el motor por despliegue:
+  - `esp32` (local): ESP-Claw por WebIM, con historial de sesiones del agente.
+  - `direct` (Render): el backend llama a un proveedor OpenAI-compatible
+    (DeepSeek/OpenAI/OpenCode Go) sin usar el ESP32.
+- El modo directo usa `AI_DIRECT_BASE_URL`, `AI_DIRECT_API_KEY` y
+  `AI_DIRECT_MODEL`. El API key nunca llega al navegador.
+- **Historial ligero**: el frontend envía los últimos 10 mensajes como
+  contexto (`history`) y el backend los recorta. **No se guardan en
+  PostgreSQL/Supabase** y el panel de historial se oculta en Render.
+- **Herramientas**: con `AI_DIRECT_TOOLS_ENABLED=true`, el modelo puede llamar
+  funciones internas de solo lectura (`fleet_summary`, `alerts`, `alerts_today`,
+  `truck_status`, `trips_active`, `routes_today`, `thresholds`) que reutilizan
+  `app.services.agent_read`. No se llama a `agent-read` por HTTP ni se necesita
+  el token RO en Render.
+- La guardia de alcance, la cuota, el rate limit y la auditoría se comparten
+  con el modo ESP32. Los rechazos no consumen cuota.
+- `/ai/status` publica `mode`, `provider`, `model`, `history_enabled` y
+  `tools_enabled`; la UI muestra «Agente directo» y un aviso de privacidad
+  distinto.
+- En modo directo los endpoints de conversaciones responden vacío/404: el
+  historial pertenece al agente local y no se expone en el despliegue cloud.
+- Guía de despliegue: [`ai/MODO-DIRECTO.md`](ai/MODO-DIRECTO.md).
+
 ## 12. Siguientes pasos
 
 1. ~~Sondeo, contrato, backend, UI, pull y respuestas rápidas~~ ✅.

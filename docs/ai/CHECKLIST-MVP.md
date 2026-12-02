@@ -103,6 +103,7 @@ Resultados:
 - [ ] Una sesión caducada muestra el aviso antes de enviar.
 - [ ] Una pregunta general («¿Cuántos países hay en el mundo?») se rechaza.
 - [ ] Una pregunta de FrostBase después del rechazo sigue funcionando.
+- [ ] En modo directo: `/ai/status` muestra `mode=direct`, el chat funciona sin ESP32 y el historial está oculto.
 - [ ] Cancelar durante una consulta muestra el aviso.
 - [ ] Reiniciar el ESP32 no rompe el chat.
 - [ ] `last_agent_read_at` se actualiza después de una consulta.
