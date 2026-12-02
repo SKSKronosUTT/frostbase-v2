@@ -92,12 +92,44 @@ def test_create_driver_validates_age_phone_and_email(client, admin_headers):
     )
     assert bad_phone.status_code == 422
 
+    bad_phone_chars = client.post(
+        "/api/v1/drivers",
+        json=_payload(email="tel2@frostbase.local", phone="664-CALL-0199"),
+        headers=admin_headers(),
+    )
+    assert bad_phone_chars.status_code == 422
+    assert "solo puede incluir" in bad_phone_chars.text
+
     bad_email = client.post(
         "/api/v1/drivers",
         json=_payload(email="no-es-correo"),
         headers=admin_headers(),
     )
     assert bad_email.status_code == 422
+
+
+def test_create_driver_normalizes_phone_with_separators(client, admin_headers):
+    response = client.post(
+        "/api/v1/drivers",
+        json=_payload(
+            email="telefono.formateado@frostbase.local",
+            phone="664-123-4567",
+        ),
+        headers=admin_headers(),
+    )
+    assert response.status_code == 201
+    assert response.json()["phone"] == "6641234567"
+
+
+@pytest.mark.parametrize("phone", ["664-123-456", "1234567890123456"])
+def test_create_driver_rejects_out_of_range_phone(client, admin_headers, phone):
+    response = client.post(
+        "/api/v1/drivers",
+        json=_payload(email=f"telefono.{len(phone)}@frostbase.local", phone=phone),
+        headers=admin_headers(),
+    )
+    assert response.status_code == 422
+    assert "debe tener entre 10 y 15 dígitos" in response.text
 
 
 def test_driver_email_cannot_collide_with_admin_or_driver(client, admin_headers):

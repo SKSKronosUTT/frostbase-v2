@@ -4,8 +4,20 @@ from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-PHONE_PATTERN = re.compile(r"^\+?[0-9]{10,15}$")
+PHONE_MIN_DIGITS = 10
+PHONE_MAX_DIGITS = 15
+PHONE_ALLOWED_PATTERN = re.compile(r"^\+?[0-9\s().-]+$")
+NON_DIGIT_PATTERN = re.compile(r"\D")
 MIN_PASSWORD_LENGTH = 12
+
+
+def normalize_phone(value: str) -> str:
+    """Acepta formatos humanos (espacios, guiones, paréntesis) y guarda dígitos.
+
+    El número se normaliza antes de validar para no obligar al usuario a
+    escribir el teléfono sin separadores.
+    """
+    return NON_DIGIT_PATTERN.sub("", value or "")
 
 
 class DriverOut(BaseModel):
@@ -82,7 +94,7 @@ class DriverCreate(BaseModel):
     last_name: str = Field(min_length=1, max_length=80)
     middle_name: str | None = Field(default=None, max_length=80)
     email: str = Field(min_length=3, max_length=254)
-    phone: str = Field(min_length=10, max_length=20)
+    phone: str = Field(max_length=30)
     birthdate: date
     password: str | None = Field(default=None, min_length=12, max_length=255)
     truck_id: int | None = None
@@ -98,9 +110,16 @@ class DriverCreate(BaseModel):
     @field_validator("phone")
     @classmethod
     def _valid_phone(cls, value: str) -> str:
-        normalized = value.strip()
-        if not PHONE_PATTERN.match(normalized):
-            raise ValueError("el teléfono debe tener entre 10 y 15 dígitos")
+        raw = value.strip()
+        if not raw:
+            raise ValueError("debe tener entre 10 y 15 dígitos")
+        if not PHONE_ALLOWED_PATTERN.match(raw):
+            raise ValueError(
+                "solo puede incluir números, espacios, guiones, paréntesis y +"
+            )
+        normalized = normalize_phone(raw)
+        if not (PHONE_MIN_DIGITS <= len(normalized) <= PHONE_MAX_DIGITS):
+            raise ValueError("debe tener entre 10 y 15 dígitos")
         return normalized
 
     @field_validator("first_name", "last_name", "middle_name")
@@ -119,7 +138,7 @@ class DriverUpdate(BaseModel):
     last_name: str | None = Field(default=None, min_length=1, max_length=80)
     middle_name: str | None = Field(default=None, max_length=80)
     email: str | None = Field(default=None, min_length=3, max_length=254)
-    phone: str | None = Field(default=None, min_length=10, max_length=20)
+    phone: str | None = Field(default=None, max_length=30)
     birthdate: date | None = None
 
     @field_validator("email")
@@ -137,9 +156,16 @@ class DriverUpdate(BaseModel):
     def _valid_phone(cls, value: str | None) -> str | None:
         if value is None:
             return value
-        normalized = value.strip()
-        if not PHONE_PATTERN.match(normalized):
-            raise ValueError("el teléfono debe tener entre 10 y 15 dígitos")
+        raw = value.strip()
+        if not raw:
+            raise ValueError("debe tener entre 10 y 15 dígitos")
+        if not PHONE_ALLOWED_PATTERN.match(raw):
+            raise ValueError(
+                "solo puede incluir números, espacios, guiones, paréntesis y +"
+            )
+        normalized = normalize_phone(raw)
+        if not (PHONE_MIN_DIGITS <= len(normalized) <= PHONE_MAX_DIGITS):
+            raise ValueError("debe tener entre 10 y 15 dígitos")
         return normalized
 
     @field_validator("first_name", "last_name", "middle_name")

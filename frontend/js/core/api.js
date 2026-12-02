@@ -36,6 +36,42 @@ function readCookie(name) {
   return item ? decodeURIComponent(item.slice(prefix.length)) : "";
 }
 
+const FIELD_LABELS = {
+  first_name: "Nombre",
+  last_name: "Apellido paterno",
+  middle_name: "Apellido materno",
+  email: "Correo",
+  phone: "Teléfono",
+  birthdate: "Fecha de nacimiento",
+  password: "Contraseña",
+  brand: "Marca",
+  model: "Modelo",
+  year: "Año",
+  plate: "Placas",
+  description: "Descripción",
+  status: "Estado",
+  device_id: "Dispositivo",
+  truck_id: "Camión",
+  route_id: "Ruta",
+  driver_id: "Conductor",
+  temperature_ideal: "Temperatura ideal",
+  temperature_tolerance: "Tolerancia de temperatura",
+  humidity_ideal: "Humedad ideal",
+  humidity_tolerance: "Tolerancia de humedad",
+  offline_timeout_seconds: "Tiempo de desconexión",
+  weather_city: "Ciudad del clima",
+  weather_latitude: "Latitud",
+  weather_longitude: "Longitud",
+};
+
+function humanField(location) {
+  return FIELD_LABELS[location] || location;
+}
+
+function humanMessage(message) {
+  return String(message || "").replace(/^Value error,\s*/i, "");
+}
+
 function extractDetail(payload, fallback) {
   if (!payload) return fallback;
   if (typeof payload.detail === "string") return payload.detail;
@@ -43,7 +79,8 @@ function extractDetail(payload, fallback) {
     return payload.detail
       .map((item) => {
         const location = Array.isArray(item.loc) ? item.loc.slice(-1)[0] : "";
-        return location ? `${location}: ${item.msg}` : item.msg;
+        const message = humanMessage(item.msg);
+        return location ? `${humanField(location)}: ${message}` : message;
       })
       .join(" · ");
   }

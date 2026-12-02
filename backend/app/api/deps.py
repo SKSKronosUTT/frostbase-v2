@@ -20,6 +20,10 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 _agent_read_limiter = RateLimit("agent-read", limit=60, window_seconds=60)
 
+# Endpoints que un conductor con contraseña temporal aún puede usar. El resto
+# responde 403 hasta que la cambie (defensa en profundidad, además del modal).
+DRIVER_PASSWORD_CHANGE_PATHS = frozenset({"/api/v1/driver/me"})
+
 
 def _token_from_request(request: Request) -> str | None:
     token = request.cookies.get(settings.cookie_name)
@@ -99,6 +103,14 @@ def get_current_driver(request: Request, db: DbSession) -> Driver:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Sesión inválida o expirada",
             headers={"WWW-Authenticate": "Bearer"},
+        )
+    if (
+        driver.must_change_password
+        and request.url.path not in DRIVER_PASSWORD_CHANGE_PATHS
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Debes cambiar tu contraseña temporal antes de continuar",
         )
     request.state.driver_id = driver.id
     return driver

@@ -2881,8 +2881,7 @@
             "title": "Password"
           },
           "phone": {
-            "maxLength": 20,
-            "minLength": 10,
+            "maxLength": 30,
             "title": "Phone",
             "type": "string"
           },
@@ -3720,8 +3719,7 @@
           "phone": {
             "anyOf": [
               {
-                "maxLength": 20,
-                "minLength": 10,
+                "maxLength": 30,
                 "type": "string"
               },
               {
