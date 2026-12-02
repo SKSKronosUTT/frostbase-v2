@@ -1,14 +1,23 @@
 """Schemas del asistente IA (A1)."""
 
 from datetime import date, datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class AiChatMessageIn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
 class AiChatIn(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     conversation_id: UUID | None = None
+    # Historial ligero para el modo directo. El backend lo recorta y nunca lo
+    # persiste; el modo ESP32 lo ignora porque la sesión ya vive en el agente.
+    history: list[AiChatMessageIn] = Field(default_factory=list, max_length=20)
 
 
 class AiChatOut(BaseModel):
@@ -27,6 +36,13 @@ class AiStatusOut(BaseModel):
     wifi_connected: bool | None = None
     last_ok_at: datetime | None = None
     last_agent_read_at: datetime | None = None
+    # ``esp32`` usa ESP-Claw; ``direct`` llama a un LLM desde el backend.
+    mode: str = "esp32"
+    provider: str | None = None
+    model: str | None = None
+    # El panel de historial solo está disponible en modo ESP32.
+    history_enabled: bool = True
+    tools_enabled: bool = False
     # Límites visibles para que la UI explique la retención del historial.
     max_conversations: int = 0
     session_ttl_hours: int = 0

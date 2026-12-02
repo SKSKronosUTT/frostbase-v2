@@ -673,6 +673,14 @@
             ],
             "title": "Conversation Id"
           },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/AiChatMessageIn"
+            },
+            "maxItems": 20,
+            "title": "History",
+            "type": "array"
+          },
           "message": {
             "maxLength": 2000,
             "minLength": 1,
@@ -684,6 +692,30 @@
           "message"
         ],
         "title": "AiChatIn",
+        "type": "object"
+      },
+      "AiChatMessageIn": {
+        "properties": {
+          "content": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "AiChatMessageIn",
         "type": "object"
       },
       "AiChatOut": {
@@ -1031,6 +1063,11 @@
             "title": "Enabled",
             "type": "boolean"
           },
+          "history_enabled": {
+            "default": true,
+            "title": "History Enabled",
+            "type": "boolean"
+          },
           "last_agent_read_at": {
             "anyOf": [
               {
@@ -1071,14 +1108,46 @@
             "title": "Max Conversations",
             "type": "integer"
           },
+          "mode": {
+            "default": "esp32",
+            "title": "Mode",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
           "online": {
             "title": "Online",
             "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
           },
           "session_ttl_hours": {
             "default": 0,
             "title": "Session Ttl Hours",
             "type": "integer"
+          },
+          "tools_enabled": {
+            "default": false,
+            "title": "Tools Enabled",
+            "type": "boolean"
           },
           "wifi_connected": {
             "anyOf": [

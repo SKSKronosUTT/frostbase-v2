@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models.admin import Admin
 from app.models.ai import AiConversation
-from app.services.ai_agent import breaker, scope
+from app.services.ai_agent import breaker, direct, scope
 from app.services.ai_agent.client import (
     AgentDisabledError,
     AgentProtocolError,
@@ -117,6 +117,7 @@ def chat(
     message: str,
     *,
     conversation_id: uuid.UUID | None = None,
+    history: list[dict] | None = None,
     client: WebImClient | None = None,
 ) -> ChatReply:
     if not settings.ai_agent_enabled:
@@ -142,6 +143,18 @@ def chat(
                 source="guard",
                 guard_reason=decision.reason,
             )
+
+    # Modo directo: el backend habla con el proveedor LLM y no toca el ESP32.
+    # El historial ligero lo envía el navegador y no se persiste.
+    if settings.ai_agent_mode == "direct":
+        result = direct.chat_direct(db, admin, normalized, history=history)
+        return ChatReply(
+            conversation_id=result.conversation_id,
+            reply=result.reply,
+            latency_ms=result.latency_ms,
+            truncated=result.truncated,
+            source="direct",
+        )
 
     # Si el agente está caído, no se descuenta cuota ni se espera el lock.
     breaker.ensure_closed()

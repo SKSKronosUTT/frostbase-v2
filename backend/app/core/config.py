@@ -81,8 +81,11 @@ class Settings(BaseSettings):
     login_identifier_rate_limit: int = 10
     hash_concurrency: int = 2
 
-    # Asistente IA (ESP-Claw). Deshabilitado por defecto.
+    # Asistente IA (ESP-Claw o proveedor directo). Deshabilitado por defecto.
     ai_agent_enabled: bool = False
+    # ``esp32`` usa ESP-Claw por WebIM; ``direct`` llama a un LLM
+    # OpenAI-compatible desde el backend (Render, sin ESP32).
+    ai_agent_mode: Literal["esp32", "direct"] = "esp32"
     ai_agent_url: str = ""
     ai_agent_token: str = ""
     ai_agent_timeout_seconds: int = 90
@@ -106,6 +109,19 @@ class Settings(BaseSettings):
     ai_agent_breaker_failures: int = 3
     ai_agent_breaker_seconds: int = 30
     ai_agent_read_token: str = ""
+    # Modo directo: proveedor OpenAI-compatible (DeepSeek/OpenAI/OpenCode Go).
+    # El API key vive solo en el backend; el navegador nunca lo recibe.
+    ai_direct_base_url: str = ""
+    ai_direct_api_key: str = ""
+    ai_direct_model: str = ""
+    ai_direct_timeout_seconds: int = 60
+    ai_direct_connect_timeout_seconds: float = 10.0
+    ai_direct_max_tokens: int = 800
+    ai_direct_tools_enabled: bool = True
+    # Historial ligero: el frontend envía los últimos mensajes como contexto;
+    # no se persiste texto en FrostBase.
+    ai_direct_max_history_messages: int = 10
+    ai_direct_max_history_chars: int = 8000
     # Allowlist opcional de origen para /agent-read (IPs o CIDR separados por
     # coma). Vacío = sin restricción. En Docker el origen visto suele ser la
     # puerta NAT; ver docs/ai/SEGURIDAD.md antes de activarlo.
@@ -229,6 +245,14 @@ class Settings(BaseSettings):
             if candidate:
                 networks.append(ipaddress.ip_network(candidate, strict=False))
         return networks
+
+    @property
+    def ai_direct_configured(self) -> bool:
+        return bool(
+            self.ai_direct_base_url.strip()
+            and self.ai_direct_api_key.strip()
+            and self.ai_direct_model.strip()
+        )
 
     @property
     def is_production(self) -> bool:
