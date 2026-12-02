@@ -24,7 +24,7 @@ from app.core.config import settings
 from app.core.database import SessionLocal, engine
 from app.core.http import close_http_client
 from app.core.logging import request_id_ctx, setup_logging
-from app.services import alert_service, settings_service
+from app.services import alert_service, door_service, settings_service
 from app.services.bootstrap import bootstrap_database, ensure_schema
 
 setup_logging(settings.log_level)
@@ -75,18 +75,71 @@ def _alembic_head() -> str | None:
     return ScriptDirectory.from_config(config).get_current_head()
 
 
-async def _disconnect_watcher() -> None:
-    while True:
-        try:
-            await asyncio.sleep(settings.disconnect_check_seconds)
-            with SessionLocal() as db:
-                setting = settings_service.get_settings(db)
-                alert_service.check_disconnected_devices(db, setting)
-                db.commit()
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            logger.exception("Error al revisar dispositivos desconectados")
+# Mismo advisory lock que scripts.disconnect_watcher: aunque haya varias
+# réplicas o workers, solo una instancia ejecuta el ciclo de fondo.
+_WATCHER_LOCK_KEY = 7712027
+
+
+async def _background_watcher() -> None:
+    """Desconexiones, puertas y retención dentro del proceso web.
+
+    En hosts sin workers de fondo (por ejemplo el plan gratuito de Render) se
+    activa con ``ENABLE_INPROCESS_WATCHER=true``. Si no se obtiene el lock,
+    otra instancia ya está trabajando y este proceso no duplica el ciclo.
+    """
+    from scripts.retention import run_retention
+
+    lock_connection = engine.connect()
+    try:
+        acquired = lock_connection.execute(
+            text("SELECT pg_try_advisory_lock(:key)"), {"key": _WATCHER_LOCK_KEY}
+        ).scalar()
+        lock_connection.commit()
+    except Exception:
+        lock_connection.close()
+        raise
+
+    if not acquired:
+        lock_connection.close()
+        logger.info("El watcher ya está activo en otra instancia; no se inicia aquí")
+        return
+
+    logger.info("Watcher en proceso iniciado (desconexiones, puertas y retención)")
+    next_retention = time.monotonic() + 60
+    try:
+        while True:
+            interval = max(
+                1,
+                min(settings.disconnect_check_seconds, settings.door_check_seconds),
+            )
+            await asyncio.sleep(interval)
+            try:
+                with SessionLocal() as db:
+                    setting = settings_service.get_settings(db)
+                    alert_service.check_disconnected_devices(db, setting)
+                    door_service.evaluate_pending_door_events(db, setting)
+                    db.commit()
+            except Exception:
+                logger.exception("Error en el ciclo de alertas del watcher")
+
+            if time.monotonic() >= next_retention:
+                try:
+                    with SessionLocal() as db:
+                        result = run_retention(db)
+                    logger.info("Retención: %s", result.summary())
+                except Exception:
+                    logger.exception("Error en el ciclo de retención")
+                next_retention = time.monotonic() + max(
+                    3600, settings.retention_check_seconds
+                )
+    finally:
+        with contextlib.suppress(Exception):
+            lock_connection.execute(
+                text("SELECT pg_advisory_unlock(:key)"), {"key": _WATCHER_LOCK_KEY}
+            )
+            lock_connection.commit()
+        lock_connection.close()
+        logger.info("Watcher en proceso detenido")
 
 
 @asynccontextmanager
@@ -105,7 +158,7 @@ async def lifespan(app: FastAPI):
     with SessionLocal() as db:
         bootstrap_database(db)
     task = (
-        asyncio.create_task(_disconnect_watcher())
+        asyncio.create_task(_background_watcher())
         if settings.enable_inprocess_watcher
         else None
     )

@@ -1,0 +1,63 @@
+# Blueprint de Render para FrostBase (plan gratuito).
+#
+# Crea el servicio con: Render Dashboard → New → Blueprint → conecta el repo.
+# Los valores marcados con `sync: false` se piden una sola vez en el panel.
+# La base de datos es externa (Supabase); aquí solo se despliega la app.
+#
+# Guía paso a paso: docs/ops/DEPLOY-RENDER.md
+services:
+  - type: web
+    name: frostbase
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./docker/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/ready
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: DEVICE_KEY_PEPPER
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_EMAIL
+        value: admin@frostbase.local
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: AUTO_CREATE_TABLES
+        value: "false"
+      - key: SEED_DEMO_DATA
+        value: "false"
+      # Render termina TLS y reinicia la instancia por inactividad: el watcher
+      # corre dentro del proceso web con un único worker.
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: ENABLE_INPROCESS_WATCHER
+        value: "true"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: ALLOWED_HOSTS
+        value: "*.onrender.com,localhost,127.0.0.1"
+      - key: RATE_LIMIT_BACKEND
+        value: memory
+      # El plan gratuito de Supabase limita conexiones: pool pequeño.
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
+      - key: DB_POOL_TIMEOUT
+        value: "10"
+      - key: AI_AGENT_ENABLED
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO

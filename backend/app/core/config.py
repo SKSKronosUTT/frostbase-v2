@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://frostbase:frostbase@localhost:5432/frostbase"
     )
+    # Tamaño del pool por worker. En planes gratuitos (Render 512 MB, Supabase
+    # free) conviene bajarlo con DB_POOL_SIZE/DB_MAX_OVERFLOW.
+    db_pool_size: int = 40
+    db_max_overflow: int = 10
+    db_pool_timeout: int = 10
     auto_create_tables: bool = False
     # Siembra datos de demostración al inicializar (solo desarrollo/demo).
     seed_demo_data: bool = False
@@ -131,6 +136,23 @@ class Settings(BaseSettings):
     app_timezone: str = "America/Tijuana"
 
     frontend_dir: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        """Acepta URLs de Supabase/Render y fuerza el driver psycopg 3.
+
+        Los paneles suelen entregar ``postgres://`` o ``postgresql://``; SQLAlchemy
+        necesita ``postgresql+psycopg://`` para usar el driver instalado.
+        """
+        normalized = value.strip()
+        if normalized.startswith("postgres://"):
+            return "postgresql+psycopg://" + normalized[len("postgres://") :]
+        if normalized.startswith("postgresql://"):
+            return "postgresql+psycopg://" + normalized[len("postgresql://") :]
+        if normalized.startswith("postgresql+psycopg2://"):
+            return "postgresql+psycopg://" + normalized[len("postgresql+psycopg2://") :]
+        return normalized
 
     @field_validator("secret_key", "device_key_pepper")
     @classmethod

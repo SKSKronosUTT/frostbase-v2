@@ -26,6 +26,21 @@ def test_agent_read_allowlist_rejects_invalid_cidr():
         _settings(ai_agent_read_allowed_ips="192.168.0.0/24, nope")
 
 
+def test_database_url_normalizes_postgres_schemes():
+    for url in (
+        "postgres://user:pass@db.example.com:5432/postgres",
+        "postgresql://user:pass@db.example.com:5432/postgres",
+        "postgresql+psycopg2://user:pass@db.example.com:5432/postgres",
+    ):
+        config = _settings(database_url=url)
+        assert config.database_url.startswith("postgresql+psycopg://")
+
+
+def test_database_url_keeps_psycopg_scheme():
+    url = "postgresql+psycopg://user:pass@db.example.com:5432/postgres?sslmode=require"
+    assert _settings(database_url=url).database_url == url
+
+
 def test_obsolete_settings_are_removed():
     for field in (
         "device_offline_seconds",

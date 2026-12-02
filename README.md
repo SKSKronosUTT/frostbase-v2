@@ -625,6 +625,21 @@ Los hooks de `pre-commit` ejecutan `npm run lint` y `npm run verify:html` cuando
 
 ---
 
+## Despliegue en la nube (gratis)
+
+Puedes publicar el panel y la API sin pagar mensualidad usando **Render** (Docker,
+plan Free) para la aplicación y **Supabase** (plan Free) para PostgreSQL. El
+simulador puede seguir ejecutándose en tu computadora y enviar lecturas a la API
+en línea.
+
+La guía paso a paso, las variables de entorno y la solución de problemas están
+en **[docs/ops/DEPLOY-RENDER.md](docs/ops/DEPLOY-RENDER.md)**. El archivo
+`render.yaml` ya contiene la configuración recomendada para el Blueprint de
+Render. Para el plan gratuito se activa el watcher dentro del proceso web y se
+limita el pool de conexiones a Supabase.
+
+---
+
 ## Documentación
 
 | Documento | Cuándo consultarlo |
@@ -635,6 +650,7 @@ Los hooks de `pre-commit` ejecutan `npm run lint` y `npm run verify:html` cuando
 | [docs/API.md](docs/API.md) | Endpoints, ejemplos de peticiones y respuestas. |
 | [docs/DATABASE.md](docs/DATABASE.md) | Tablas, relaciones y columnas. |
 | [docs/IOT-INTEGRATION.md](docs/IOT-INTEGRATION.md) | Integración de firmware ESP32-S3. |
+| [docs/ops/DEPLOY-RENDER.md](docs/ops/DEPLOY-RENDER.md) | Despliegue gratuito en Render + Supabase y simulador contra la API en línea. |
 | [docs/ops/BACKUP-RESTORE.md](docs/ops/BACKUP-RESTORE.md) | Respaldo, restauración probada, RPO y RTO. |
 | [docs/ops/RUNBOOK.md](docs/ops/RUNBOOK.md) | Arranque, incidentes, rotación de secretos y retención. |
 | [docs/ops/perf-baseline.md](docs/ops/perf-baseline.md) | EXPLAIN, índices y tiempos del dashboard (Fase 3). |

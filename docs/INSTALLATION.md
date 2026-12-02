@@ -368,6 +368,9 @@ Invoke-RestMethod http://localhost:8050/api/v1/dashboard/summary -WebSession $se
 - El contenedor ejecuta la aplicación con `USER app` (no root) y healthcheck a
   `/health/ready`.
 - Mantenga el servicio `watcher` activo; solo una instancia toma el advisory lock.
+  En hosts gratuitos sin workers de fondo (Render Free) use
+  `ENABLE_INPROCESS_WATCHER=true` con `WEB_CONCURRENCY=1`; ver
+  [docs/ops/DEPLOY-RENDER.md](ops/DEPLOY-RENDER.md).
 - No exponga PostgreSQL fuera de la red interna.
 - Configure respaldos periódicos **fuera del repositorio** y cifrados
   (ver [docs/ops/BACKUP-RESTORE.md](ops/BACKUP-RESTORE.md)).
