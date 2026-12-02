@@ -32,6 +32,30 @@ const state = {
   total: 0,
 };
 
+const PHONE_MIN_DIGITS = 10;
+const PHONE_MAX_DIGITS = 15;
+const PHONE_ALLOWED_PATTERN = /^\+?[\d\s().-]+$/;
+
+function normalizePhone(value) {
+  return String(value || "").replace(/\D/g, "");
+}
+
+function isValidPhone(value) {
+  const digits = normalizePhone(value);
+  return digits.length >= PHONE_MIN_DIGITS && digits.length <= PHONE_MAX_DIGITS;
+}
+
+function phoneErrorMessage(value) {
+  const raw = String(value || "").trim();
+  if (!PHONE_ALLOWED_PATTERN.test(raw)) {
+    return "El teléfono solo puede incluir números, espacios, guiones, paréntesis y +.";
+  }
+  if (!isValidPhone(raw)) {
+    return "El teléfono debe tener entre 10 y 15 dígitos.";
+  }
+  return "";
+}
+
 let secretValue = "";
 
 const tableBody = qs("#driversTableBody");
@@ -240,6 +264,15 @@ function validateDriverForm() {
     valid = false;
   }
 
+  const phone = qs("#driverPhone");
+  if (phone.value.trim()) {
+    const phoneError = phoneErrorMessage(phone.value);
+    if (phoneError) {
+      setFieldError(phone, phoneError);
+      valid = false;
+    }
+  }
+
   return valid;
 }
 
@@ -258,7 +291,7 @@ async function submitDriver(event) {
     last_name: qs("#driverLastName").value.trim(),
     middle_name: qs("#driverMiddleName").value.trim() || null,
     email: qs("#driverEmail").value.trim(),
-    phone: qs("#driverPhone").value.trim(),
+    phone: normalizePhone(qs("#driverPhone").value),
     birthdate: qs("#driverBirthdate").value,
   };
   const truckValue = qs("#driverTruckSelect").value;

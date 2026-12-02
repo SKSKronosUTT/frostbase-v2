@@ -248,7 +248,7 @@ Además del panel del administrador, FrostBase incluye un **portal para conducto
 - **Viajes**: iniciar viaje (con motivo claro si está bloqueado), entregar orden por orden, marcar no entregadas con motivo obligatorio, finalizar con confirmación e historial.
 - **Alertas** de cadena de frío (temperatura, humedad, desconexión) y de **apertura de puerta no autorizada** durante el viaje; el conductor puede reconocerlas.
 
-El administrador gestiona conductores desde **Conductores** en el panel: alta con contraseña temporal visible una sola vez, edición, baja lógica (que invalida sus sesiones de inmediato), reset de contraseña y asignación de camión. Cada ruta pertenece a un conductor con días de la semana (0 = domingo).
+El administrador gestiona conductores desde **Conductores** en el panel: alta con contraseña temporal visible una sola vez, edición, baja lógica (que invalida sus sesiones de inmediato), reset de contraseña y asignación de camión. En el primer acceso, el conductor debe cambiar esa contraseña temporal desde un modal obligatorio antes de operar. El teléfono admite espacios, guiones y paréntesis (se guarda normalizado). Cada ruta pertenece a un conductor con días de la semana (0 = domingo).
 
 La documentación de endpoints está en `docs/API.md`; la revisión de seguridad y la prueba de carga (999 usuarios) en `docs/ops/`.
 

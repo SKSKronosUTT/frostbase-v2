@@ -155,9 +155,15 @@
                     class="input"
                     id="driverPhone"
                     type="tel"
-                    maxlength="20"
+                    inputmode="tel"
+                    maxlength="30"
+                    placeholder="664 123 4567"
+                    aria-describedby="driverPhoneHint"
                     required
                   />
+                  <p class="hint" id="driverPhoneHint">
+                    10 a 15 dígitos. Puedes usar espacios, guiones o paréntesis.
+                  </p>
                 </div>
                 <div class="form-field">
                   <label for="driverBirthdate">Fecha de nacimiento</label>

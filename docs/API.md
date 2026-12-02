@@ -146,6 +146,11 @@ lectura más antigua que `offline_timeout_seconds`), `no_data`.
 | `GET` | `/driver/trips` | Historial de viajes, paginado |
 | `GET` | `/driver/trips/{id}` | Detalle de un viaje propio (ajeno → `404`) |
 
+> Si `must_change_password` es `true`, todos los endpoints de `/driver/*`
+> excepto `GET /driver/me` responden `403` hasta que el conductor cambie la
+> contraseña temporal con `POST /auth/change-password`. El portal muestra un
+> modal obligatorio (sin cierre ni cancelación) al detectar esa condición.
+
 ### Ejemplo de login
 
 ```bash
@@ -317,6 +322,8 @@ un conductor recibe `403`.
   un camión solo puede tener un conductor activo (`409`). El relevo cierra la
   asignación anterior y abre la nueva en la misma transacción.
 - Validaciones: teléfono de 10–15 dígitos y conductor mayor de 18 años (`422`).
+  El teléfono acepta espacios, guiones, paréntesis y `+`; se guarda solo el
+  número normalizado.
 
 ### Ejemplo de alta
 

@@ -20,12 +20,18 @@ const BLOCKING_MESSAGES = {
   TRIP_IN_PROGRESS: "Ya tienes un viaje en curso.",
 };
 
+const PASSWORD_POLICY_HINT =
+  "La nueva contraseña debe tener al menos 12 caracteres, ser distinta de la actual y no contener tu correo.";
+
 initTheme();
 
 qs("#themeToggle").addEventListener("click", () => toggleTheme(null));
 qs("#logoutButton").addEventListener("click", logout);
 qs("#changePasswordButton").addEventListener("click", () =>
-  openPasswordChangeModal({ mandatory: false })
+  openPasswordChangeModal({
+    mandatory: false,
+    policyHint: PASSWORD_POLICY_HINT,
+  })
 );
 
 const WEEKDAY_NAMES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -414,6 +420,14 @@ async function init() {
   // Verificar sesión; si es 401, api.js ya redirige al login.
   const me = await api.get("/driver/me").catch(() => null);
   if (!me) return;
+
+  if (me.must_change_password) {
+    openPasswordChangeModal({
+      mandatory: true,
+      policyHint: PASSWORD_POLICY_HINT,
+    });
+    return;
+  }
 
   await Promise.allSettled([loadDashboard(), loadAlerts(), loadTripStatus()]);
   setupPolling(async () => {

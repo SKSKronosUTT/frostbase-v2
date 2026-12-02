@@ -8,7 +8,10 @@ import { activateModal } from "../components/modal.js";
 
 const MIN_PASSWORD_LENGTH = 12;
 
-function buildPasswordModal(mandatory) {
+function buildPasswordModal(mandatory, policyHint) {
+  const policy =
+    policyHint ||
+    "La nueva contraseña debe tener al menos 12 caracteres y no contener tu usuario.";
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
   overlay.id = "passwordChangeOverlay";
@@ -28,8 +31,8 @@ function buildPasswordModal(mandatory) {
         <p class="muted">
           ${
             mandatory
-              ? "Por seguridad debes definir una nueva contraseña antes de continuar."
-              : "La nueva contraseña debe tener al menos 12 caracteres y no contener tu usuario."
+              ? `Por seguridad debes definir una nueva contraseña antes de continuar. ${policy}`
+              : policy
           }
         </p>
         <div class="form-field">
@@ -112,7 +115,7 @@ function buildPasswordModal(mandatory) {
         current_password: currentPassword,
         new_password: newPassword,
       });
-      notify.success("Contraseña actualizada. Vuelve a iniciar sesión.");
+      notify.success("Contraseña actualizada correctamente.");
       close({ force: true });
       window.setTimeout(() => window.location.reload(), 600);
     } catch (error) {
@@ -124,9 +127,9 @@ function buildPasswordModal(mandatory) {
 
   setTimeout(() => qs("#currentPassword", overlay)?.focus(), 30);
 }
-export function openPasswordChangeModal({ mandatory = false } = {}) {
+export function openPasswordChangeModal({ mandatory = false, policyHint = "" } = {}) {
   if (document.getElementById("passwordChangeOverlay")) return;
-  buildPasswordModal(mandatory);
+  buildPasswordModal(mandatory, policyHint);
 }
 
 export function setupConnectionBadge() {

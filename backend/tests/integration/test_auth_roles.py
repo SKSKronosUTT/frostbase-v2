@@ -123,6 +123,13 @@ def test_driver_change_password_requires_csrf_and_revokes_old_token(
     )
     assert _login(client, email, password).status_code == 200
 
+    # El perfil sigue disponible para que el portal muestre el modal, pero el
+    # resto del portal queda bloqueado hasta cambiar la contraseña temporal.
+    assert client.get("/api/v1/driver/me").status_code == 200
+    blocked = client.get("/api/v1/driver/dashboard")
+    assert blocked.status_code == 403
+    assert "contraseña temporal" in blocked.json()["detail"]
+
     denied = client.post(
         "/api/v1/auth/change-password",
         json={"current_password": password, "new_password": "NuevaClave123!"},
@@ -140,6 +147,7 @@ def test_driver_change_password_requires_csrf_and_revokes_old_token(
     body = changed.json()
     assert body["role"] == "driver"
     assert body["driver"]["must_change_password"] is False
+    assert client.get("/api/v1/driver/dashboard").status_code == 200
 
     # La cookie anterior quedó revocada por token_version; la nueva funciona.
     assert client.get("/api/v1/driver/me").status_code == 200
