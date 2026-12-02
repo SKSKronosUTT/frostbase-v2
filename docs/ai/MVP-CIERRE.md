@@ -16,6 +16,7 @@ versión posterior.
 | Observabilidad | ✅ Auditoría sin contenido, métricas, `/ai/usage`, salud del pull |
 | Seguridad | ✅ Token RO, rate limit previo a auth, allowlist, skill Lua |
 | Alcance estricto | ✅ Solo FrostBase; rechazo de temas generales y jailbreak con guardia en backend |
+| Modo directo | ✅ Render sin ESP32 con LLM externo e historial ligero en el navegador |
 | Espera y cancelación | ✅ Temporizador, fases y cancelación local |
 | Higiene de datos | ✅ Limpieza segura de alertas de prueba |
 | Pruebas | ✅ Backend, E2E, axe, XSS y carga de concurrencia |
