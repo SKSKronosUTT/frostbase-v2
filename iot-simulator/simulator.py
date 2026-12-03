@@ -188,7 +188,18 @@ class ReadingGenerator:
         # G4.1: la ruta puede ser None (sin conductor, sin ruta de hoy o sin
         # camión); el camión se queda en la posición fija del .env.
         route = config.get("route") or {}
-        self.walker = RouteWalker(route.get("geometry"))
+        new_walker = RouteWalker(route.get("geometry"))
+        # Al refrescar la configuración no se pierde el avance: si la geometría
+        # es la misma, el camión sigue donde iba. Si cambió la ruta, empieza
+        # de nuevo desde el inicio.
+        previous_walker = getattr(self, "walker", None)
+        if (
+            previous_walker is not None
+            and new_walker.points
+            and new_walker.points == previous_walker.points
+        ):
+            new_walker.distance = min(previous_walker.distance, new_walker.total)
+        self.walker = new_walker
 
     def _normal_temperature(self) -> float:
         span = max(0.2, (self.temp_max - self.temp_min) * 0.25)
